@@ -897,7 +897,10 @@ function midgard_TerminateAccount(array $params)
                 // the VM even though WHMCS saw an error (timeout). 404 = the
                 // panel row is already gone → treat as success so the service
                 // can actually be terminated. Everything else still fails.
-                if (!MidgardApiException::isGone($e)) {
+                // NOTE: isGone() is a static on ApiClient — calling it on the
+                // exception class fatals every Terminate (live incident
+                // 2026-10-24, pinned by StaticCallSiteGuardTest).
+                if (!ApiClient::isGone($e)) {
                     throw $e;
                 }
                 logModuleCall('midgard', 'Terminate', $serviceId, 'server already destroyed (404) — treated as success');
