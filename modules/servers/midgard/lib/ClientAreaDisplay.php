@@ -12,11 +12,11 @@ use Illuminate\Database\Capsule\Manager as Capsule;
  *
  * Why: the module template already renders IPv4/IPv6 in its spec grid
  * (live values from panel metadata). The native rows would duplicate the
- * data on the same page. The DATABASE columns stay live — admins keep
+ * data on the same page. The DATABASE columns stay live - admins keep
  * product details + search-by-IP in the admin service lists.
  *
  * CONTRACT (learned the hard way, 2026-10-02): ClientAreaPage* hook
- * responses are MERGED into the template variables — a key absent from the
+ * responses are MERGED into the template variables - a key absent from the
  * returned array keeps its original value, so unset() here is a silent
  * no-op and the row still renders. Removal works by OVERRIDING the keys
  * with an empty string: the six-style templates guard the rows with

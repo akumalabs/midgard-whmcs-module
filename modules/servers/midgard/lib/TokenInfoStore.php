@@ -6,13 +6,13 @@ namespace MidgardWhmcs;
 
 /**
  * Connection bootstrap (reseller Fase B): asks the panel WHICH KIND of
- * token this connection uses, via GET /api/v1/token-info — an endpoint any
+ * token this connection uses, via GET /api/v1/token-info - an endpoint any
  * valid token can reach regardless of scope.
  *
  * Why: an unprefixed reseller token is indistinguishable from an admin
  * token by looking at the Access Hash alone. The prefix ("reseller|...")
  * stays supported as an explicit override, but discovery removes the need
- * to remember it — the panel is the single source of truth.
+ * to remember it - the panel is the single source of truth.
  *
  * Result is cached install-wide (mod_midgard_install_settings) because it
  * can never change for a given token value: re-running TestConnection is
@@ -42,7 +42,7 @@ final class TokenInfoStore
      */
     public function effectiveBasePath(array $params): string
     {
-        // Explicit override always wins — never second-guess the operator.
+        // Explicit override always wins - never second-guess the operator.
         if (Config::mode($params) === Config::MODE_RESELLER) {
             return Config::RESELLER_BASE_PATH;
         }
@@ -64,7 +64,7 @@ final class TokenInfoStore
      *
      * A DORMANT reseller token reports the admin path (it cannot open
      * either surface yet), but the USEFUL error lives on the reseller
-     * surface (403 dormant_token — "flag the owner as Reseller"), so we
+     * surface (403 dormant_token - "flag the owner as Reseller"), so we
      * cache the RESELLER path: later calls surface the actionable message
      * instead of a generic admin-surface denial.
      *
@@ -95,7 +95,7 @@ final class TokenInfoStore
 
     /**
      * Run discovery against the panel and cache it. Network errors are
-     * swallowed (return null): discovery is a convenience — a panel that
+     * swallowed (return null): discovery is a convenience - a panel that
      * predates token-info simply keeps the legacy behaviour.
      *
      * @param array<string, mixed> $params
@@ -119,7 +119,7 @@ final class TokenInfoStore
 
             $normalized = self::normalize($payload);
             if ($normalized === null) {
-                return; // Unexpected shape — keep whatever is cached.
+                return; // Unexpected shape - keep whatever is cached.
             }
 
             $this->info = $normalized;
@@ -182,7 +182,7 @@ final class TokenInfoStore
                 }
             }
         } catch (\Throwable $e) {
-            // KV unavailable — fall through to the configured default.
+            // KV unavailable - fall through to the configured default.
         }
 
         return Config::basePath($params);

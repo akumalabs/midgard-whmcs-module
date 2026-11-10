@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Terminate lifecycle contract — exercises the REAL midgard_TerminateAccount()
+ * Terminate lifecycle contract - exercises the REAL midgard_TerminateAccount()
  * function, not just the pure helper.
  *
  * Born from the 2026-10-24 live incident: the catch block called
@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
  *
  * Seam: `midgard_client()` is defined inside `if (!function_exists(...))` in
  * midgard.php, so defining our stub BEFORE the require makes the module's own
- * definition a no-op. That only works in a FRESH process — another test in the
+ * definition a no-op. That only works in a FRESH process - another test in the
  * same run (IncludeGraphTest) may already have loaded midgard.php and installed
  * the real client first. Hence RunInSeparateProcess on every test.
  */
@@ -61,7 +61,7 @@ final class TerminateLifecycleTest extends TestCase
     }
 
     /**
-     * A transport timeout (code 0) is NOT "gone" — the destroy may or may not
+     * A transport timeout (code 0) is NOT "gone" - the destroy may or may not
      * have happened, so the operator must retry. Reporting success would
      * silently orphan a live VM.
      */
@@ -152,7 +152,7 @@ final class TerminateLifecycleTest extends TestCase
         $ref->setValue(null, false);
 
         // Terminate calls SyncService::resetHostingNetwork() which updates
-        // tblhosting — the real WHMCS table. Provide the minimal shape.
+        // tblhosting - the real WHMCS table. Provide the minimal shape.
         Capsule::schema()->create('tblhosting', static function ($table): void {
             $table->increments('id');
             $table->string('dedicatedip')->nullable();

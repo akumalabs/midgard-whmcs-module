@@ -92,7 +92,7 @@ function midgard_ConfigOptions(): array
             'Default' => '0',
             'Description' => 'Backup slot limit',
         ],
-// Snapshot feature take-out (2026-10): snapshot_limit config removed — backups only.
+// Snapshot feature take-out (2026-10): snapshot_limit config removed - backups only.
         'default_ipv4' => [
             'Type' => 'yesno',
             'Description' => 'Require IPv4 availability in preflight',
@@ -118,9 +118,9 @@ function midgard_TestConnection(array $params): array
         // Connection bootstrap FIRST (Fase B): ask the panel which kind of
         // token this is and cache the answer install-wide, BEFORE any
         // surface-specific call. With an unprefixed reseller token the
-        // connectivity probe below must already use /api/v1/reseller —
+        // connectivity probe below must already use /api/v1/reseller -
         // probing /admin first would 403 before discovery ever ran.
-        // Failures are logged only — discovery must never mark the
+        // Failures are logged only - discovery must never mark the
         // connection broken.
         try {
             if (! class_exists(\MidgardWhmcs\TokenInfoStore::class, false)) {
@@ -137,7 +137,7 @@ function midgard_TestConnection(array $params): array
         $client->testConnection();
 
         // Idempotent webhook registration: make sure the panel knows where
-        // to push build-completed callbacks. Failures are logged only — a
+        // to push build-completed callbacks. Failures are logged only - a
         // broken registration must never mark the connection itself broken.
         try {
             midgard_registerCallbackWebhook($params);
@@ -167,7 +167,7 @@ if (!function_exists('midgard_registerCallbackWebhook')) {
 /**
  * Idempotent webhook-callback registration for this install (f2-c2 contract).
  * Called from TestConnection and the start of CreateAccount. Failures are
- * logged and swallowed — registration must NEVER block provisioning; the
+ * logged and swallowed - registration must NEVER block provisioning; the
  * AfterCronJob flush worker stays as the delivery safety net either way.
  *
  * @param array<string, mixed> $params
@@ -225,7 +225,7 @@ function midgard_CreateAccount(array $params)
             'message' => 'Another CreateAccount() invocation is already provisioning this service; skipping to avoid duplicate server/email.',
         ]);
 
-        return 'Provisioning already in progress for this service — please wait for the current attempt to complete.';
+        return 'Provisioning already in progress for this service - please wait for the current attempt to complete.';
     }
 
     try {
@@ -239,7 +239,7 @@ function midgard_CreateAccount(array $params)
 
         // Idempotent webhook registration (logged-only on failure): make the
         // panel push build-completed callbacks instead of waiting for the
-        // cron flush worker. Must not gate provisioning — see contract C2.
+        // cron flush worker. Must not gate provisioning - see contract C2.
         midgard_registerCallbackWebhook($params);
 
         $criticalIds = Config::validateCriticalProvisioningIds($params);
@@ -284,7 +284,7 @@ function midgard_CreateAccount(array $params)
 
         // Note: no standalone location-existence check here. preflight()
         // (below) already validates location_id via its own
-        // exists:locations,id rule and returns a clear 422 if it's invalid —
+        // exists:locations,id rule and returns a clear 422 if it's invalid -
         // a separate up-front getLocation() call was purely redundant with
         // that, and cost a full extra round trip on every single
         // CreateAccount() invocation. The compensating error handler in the
@@ -588,7 +588,7 @@ function midgard_CreateAccount(array $params)
         SyncService::syncHostingIdentity($serviceId, $serverName, $hostname);
 
         // ASYNC FAST PATH: the panel's 201 response already carries the fully
-        // formatted server (addresses included — CreateAccount assigns
+        // formatted server (addresses included - CreateAccount assigns
         // address_ids in-request and bootstraps the IPv6 /128 server-side).
         // Hydrate module meta LOCALLY instead of running 3+ extra API
         // round-trips (ensure-IPv4 → ensure-IPv6 → normalize → sync) per create.
@@ -597,7 +597,7 @@ function midgard_CreateAccount(array $params)
 
         if (empty($addressIds)) {
             // LEGACY FALLBACK (rare): the panel did not receive pre-resolved
-            // address_ids — run the sequential chain exactly as before, but
+            // address_ids - run the sequential chain exactly as before, but
             // only for the parts the fast path did not already satisfy
             // (primary IPv4 present in the 201 payload = already assigned).
             $usedLegacyChain = true;
@@ -697,7 +697,7 @@ function midgard_CreateAccount(array $params)
 
             // Canonical normalization: ensure the panel's primary IP follows the
             // IPv4 > IPv6 priority. Only needed after the LEGACY sequential
-            // assignments — the fast path trusts the panel's canonical payload.
+            // assignments - the fast path trusts the panel's canonical payload.
             if ($usedLegacyChain) {
             try {
                 $normalizeResult = ProvisioningNetworkService::normalizePrimaryIp($client, $midgardServerIdInt);
@@ -804,7 +804,7 @@ function midgard_CreateAccount(array $params)
         }
 
         // preflight()'s own exists:locations,id validation failing (invalid
-        // location_id) surfaces as a plain Laravel validation 422 — no
+        // location_id) surfaces as a plain Laravel validation 422 - no
         // error_code, just a message mentioning "location". Recognize it here
         // so removing the old standalone getLocation() pre-check doesn't lose
         // this specific, actionable message.
@@ -897,13 +897,13 @@ function midgard_TerminateAccount(array $params)
                 // the VM even though WHMCS saw an error (timeout). 404 = the
                 // panel row is already gone → treat as success so the service
                 // can actually be terminated. Everything else still fails.
-                // NOTE: isGone() is a static on ApiClient — calling it on the
+                // NOTE: isGone() is a static on ApiClient - calling it on the
                 // exception class fatals every Terminate (live incident
                 // 2026-10-24, pinned by StaticCallSiteGuardTest).
                 if (!ApiClient::isGone($e)) {
                     throw $e;
                 }
-                logModuleCall('midgard', 'Terminate', $serviceId, 'server already destroyed (404) — treated as success');
+                logModuleCall('midgard', 'Terminate', $serviceId, 'server already destroyed (404) - treated as success');
             }
         }
 
@@ -999,7 +999,7 @@ function midgard_ClientArea(array $params): array
     // ── Client-area action plumbing (ajax proxy + SSO console) ───────────
     // A per-session CSRF token (echoed as X-Midgard-CSRF by the JS) gates
     // ajax.php. The action bar only renders for ADMIN-mode connections with
-    // a provisioned server — reseller tokens have no power/rebuild/sso
+    // a provisioned server - reseller tokens have no power/rebuild/sso
     // endpoints on the panel (Fase D scope). The console itself lives on
     // the panel: the button issues an SSO ticket and opens
     // {panel}/login?sso_ticket=… → the panel SPA consumes it and lands on
@@ -1323,7 +1323,7 @@ function midgard_client(array $params): ApiClient
     // /api/v1/reseller base path with the scoped token; a plain token keeps
     // the legacy /api/v1/admin behaviour byte-for-byte. Fase B: a plain
     // token with a CACHED discovery answer (set by TestConnection) uses the
-    // discovered base path — unprefixed reseller tokens just work.
+    // discovered base path - unprefixed reseller tokens just work.
     return new ApiClient(
         Config::panelBaseUrl($params),
         Config::apiToken($params),

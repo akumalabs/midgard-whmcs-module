@@ -13,9 +13,9 @@ use Illuminate\Database\Capsule\Manager as Capsule;
  *   1. Finds every WHMCS service whose meta maps to the panel server id
  *      (a shared panel server can back several services).
  *   2. Skips services whose credentials dispatch was already sent
- *      (idempotency — retried webhook deliveries never double-mail).
+ *      (idempotency - retried webhook deliveries never double-mail).
  *   3. Runs the SAME live gate as the cron worker
- *      (SyncService::credentialsEmailGate — server MUST be 'ready').
+ *      (SyncService::credentialsEmailGate - server MUST be 'ready').
  *   4. Sends via the SAME path (PasswordMailer::sendOneTime, async shape,
  *      re-attaching the sealed password from metadata).
  *
@@ -73,7 +73,7 @@ final class CallbackHandler
      * Route a VERIFIED envelope to its event handler (scaling plan v2 Fase 2).
      *
      * Deploy-order safety: unknown events are acknowledged (caller answers
-     * 200) and logged — never 5xx — so a newer panel may roll out before the
+     * 200) and logged - never 5xx - so a newer panel may roll out before the
      * module zip lands without triggering the panel's retry ladder.
      *
      * @param array<string, mixed> $envelope full envelope: event + data.
@@ -86,7 +86,7 @@ final class CallbackHandler
 
         switch ($event) {
             case 'server.build.completed':
-                return $this->handle($data); // legacy path — UNCHANGED
+                return $this->handle($data); // legacy path - UNCHANGED
             case 'server.build.failed':
                 return $this->handleBuildFailed($data);
             case 'server.rebuild.completed':
@@ -99,12 +99,12 @@ final class CallbackHandler
     }
 
     /**
-     * server.build.failed — flip the runtime badge to failed and record the
+     * server.build.failed - flip the runtime badge to failed and record the
      * sanitized error code. State-based writes only (idempotent under the
      * panel's at-least-once retries); NO email is sent (credentials email
      * only ever fires through the 'ready' gate); billing status untouched.
      *
-     * Meta keys written are the SAME ones syncFromPanel writes — no new
+     * Meta keys written are the SAME ones syncFromPanel writes - no new
      * registrations needed (get/upsert/defaults/ensureMetaColumns all
      * already cover midgard_runtime_status + midgard_last_error).
      */
@@ -158,7 +158,7 @@ final class CallbackHandler
         // Idempotency: the credentials dispatch row is the single source of
         // truth. A queued, unsent dispatch is deliverable (sendOneTime
         // finalizes it; a retried delivery then finds none → already_sent).
-        // A SENT dispatch row means the email already went out — retries
+        // A SENT dispatch row means the email already went out - retries
         // never double-mail. Nothing at all means provisioning has not
         // reached the queue step yet → not_ready (cron safety net still owns
         // that case).
@@ -179,7 +179,7 @@ final class CallbackHandler
             $serverUuid = trim((string) ($store->get($serviceId)['midgard_server_uuid'] ?? ''));
         }
 
-        // Live gate: identical to the cron flush worker — only a server the
+        // Live gate: identical to the cron flush worker - only a server the
         // panel reports as provisioned (ready) may mail credentials.
         $gateParams = self::paramsForService($serviceId);
         if ($gateParams === null) {
@@ -233,7 +233,7 @@ final class CallbackHandler
     }
 
     /**
-     * Build module params (tblhosting + tblservers) for a service — the same
+     * Build module params (tblhosting + tblservers) for a service - the same
      * shape the cron worker assembles before calling the gate / mailer.
      *
      * @return array<string, mixed>|null null when the service/panel row is gone.

@@ -41,7 +41,7 @@ final class ApiClient
      * Terminate idempotency (2026-10-08 kuroit incident): a Terminate whose
      * HTTP call timed out may still have destroyed the server. The operator's
      * retry then hits a GONE row and the panel answers 404. Only a 404 API
-     * response means "already destroyed" — timeouts (code 0), 5xx and any
+     * response means "already destroyed" - timeouts (code 0), 5xx and any
      * non-API exception stay real failures.
      */
     public static function isGone(\Throwable $e): bool
@@ -108,7 +108,7 @@ final class ApiClient
      * path. Used by the connection bootstrap so a plain (unprefixed)
      * reseller token self-selects the reseller base path.
      *
-     * NOTE: absolute path on purpose — the endpoint lives OUTSIDE both
+     * NOTE: absolute path on purpose - the endpoint lives OUTSIDE both
      * mode-specific base paths.
      *
      * @return array<string, mixed>
@@ -278,7 +278,7 @@ final class ApiClient
         return $this->get($this->basePath . '/servers/' . $serverId . '/install-progress');
     }
 
-    /** Base path in use (admin vs reseller) — lets callers gate admin-only calls. */
+    /** Base path in use (admin vs reseller) - lets callers gate admin-only calls. */
     public function basePath(): string
     {
         return $this->basePath;
@@ -309,7 +309,7 @@ final class ApiClient
 
     /**
      * Issue a console (noVNC) session token (admin endpoint). Returns
-     * {type, url: wss://<panel>/vnc?token=…, token, password} — the token
+     * {type, url: wss://<panel>/vnc?token=…, token, password} - the token
      * lives ~60s server-side; the URL is a websocket on the PANEL host.
      *
      * @return array<string, mixed>
@@ -329,7 +329,7 @@ final class ApiClient
     }
 
     /**
-     * Update the server identity (name + optional hostname) — admin endpoint
+     * Update the server identity (name + optional hostname) - admin endpoint
      * PUT /servers/{id} (apiResource update). The panel auto-slugs the
      * hostname when omitted, syncs the PVE config name, and writes the
      * server_name_updated / server_hostname_updated activity events.
@@ -433,7 +433,7 @@ final class ApiClient
         // Reuse a single cURL handle across all sequential requests within
         // one ApiClient instance. curl_reset() clears per-call options
         // (POSTFIELDS, CUSTOMREQUEST) while preserving the underlying TCP/TLS
-        // connection — this avoids paying a full TLS handshake (~30-80ms) on
+        // connection - this avoids paying a full TLS handshake (~30-80ms) on
         // every call during CreateAccount's 5-6 sequential round-trips.
         if ($this->curlHandle === null) {
             $this->curlHandle = curl_init();

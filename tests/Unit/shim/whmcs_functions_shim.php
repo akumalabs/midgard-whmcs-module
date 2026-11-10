@@ -7,7 +7,7 @@
  * ever exercise a fallback path. These shims provide a reversible stand-in
  * pair so the sealed 'enc:' path is covered for real. Tests that need to
  * simulate a broken/absent cipher set $GLOBALS['__WHMCS_ENCRYPT_DISABLED']
- * (see disable_whmcs_encryption.php) and encrypt() returns false — the
+ * (see disable_whmcs_encryption.php) and encrypt() returns false - the
  * shape that drives the queue() refusal branch.
  */
 

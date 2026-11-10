@@ -11,8 +11,8 @@ declare(strict_types=1);
  *
  * Responses are ALWAYS JSON:
  *   200 {status: "sent"|"already_sent"|"not_ready"|"no_service"}
- *   401 — signature invalid or timestamp stale (outside ±300s)
- *   500 — internal error
+ *   401 - signature invalid or timestamp stale (outside ±300s)
+ *   500 - internal error
  *
  * The AfterCronJob flush worker in hooks.php remains fully intact and keeps
  * delivering any queued credentials email independently of this endpoint.
@@ -47,7 +47,7 @@ if (! defined('WHMCS')) {
 require_once __DIR__ . '/midgard.php';
 
 // Belt and suspenders: the callback classes are normally loaded by the
-// require block in midgard.php — load them here as well so this endpoint
+// require block in midgard.php - load them here as well so this endpoint
 // can never 500 ("class not found") on a partial or stale include graph.
 require_once __DIR__ . '/lib/CallbackRegistrar.php';
 require_once __DIR__ . '/lib/CallbackRequestVerifier.php';
@@ -81,7 +81,7 @@ try {
 
     $envelope = \MidgardWhmcs\CallbackRequestVerifier::parseEnvelope($rawBody);
     if (! $envelope['ok']) {
-        // Signed but malformed for this flow — nothing actionable, yet the
+        // Signed but malformed for this flow - nothing actionable, yet the
         // request itself is authentic: acknowledge with 200 so the panel
         // does not burn its retry budget on a payload we will never accept.
         echo json_encode(['status' => 'no_service']);

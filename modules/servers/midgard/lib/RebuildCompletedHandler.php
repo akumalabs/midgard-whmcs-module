@@ -11,18 +11,18 @@ use Illuminate\Database\Capsule\Manager as Capsule;
  *
  * The rebuild chain tail (FinalizeVmStepJob) announces the finished rebuild
  * with the fresh identity payload. This handler mirrors what the next
- * syncFromPanel pass would persist — identity + runtime status + os name —
+ * syncFromPanel pass would persist - identity + runtime status + os name -
  * so the client area shows the NEW name/hostname/OS within seconds of the
  * rebuild finishing instead of waiting for the next cron tick.
  *
  * Idempotency: pure state-based writes (same values on retry). No new meta
- * keys — every key written here is already registered in MetadataStore
+ * keys - every key written here is already registered in MetadataStore
  * (get/upsert/defaults/ensureMetaColumns) and written by SyncService.
  *
  * Email contract (locked by Master, 2026-10-01): a rebuild NEVER mails
  * credentials, ever. On create the password is system-generated (the email
- * is the only channel that carries it); on rebuild the password — if the
- * operator set one at all — was typed by that same operator, and a blank
+ * is the only channel that carries it); on rebuild the password - if the
+ * operator set one at all - was typed by that same operator, and a blank
  * field keeps the existing one. This handler therefore does NOT touch the
  * email dispatch table in any way; pending create-email rows (if any) stay
  * owned by the cron drain alone.

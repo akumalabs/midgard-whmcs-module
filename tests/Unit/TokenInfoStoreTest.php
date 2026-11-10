@@ -108,7 +108,7 @@ final class TokenInfoStoreTest extends TestCase
 
     public function test_discover_swallows_network_failure_and_keeps_legacy_path(): void
     {
-        // Unreachable host — discover() must not throw; nothing cached.
+        // Unreachable host - discover() must not throw; nothing cached.
         $store = new TokenInfoStore($this->store);
         $store->discover($this->paramsWith('plain-token'));
 
@@ -157,7 +157,7 @@ final class TokenInfoStoreTest extends TestCase
     {
         // Dormant tokens report the admin base_path (they open nothing yet),
         // but the actionable 403 dormant_token lives on the reseller surface
-        // — cache the reseller path so later calls explain themselves.
+        // - cache the reseller path so later calls explain themselves.
         $normalized = TokenInfoStore::normalize([
             'type' => 'reseller',
             'base_path' => '/api/v1/admin',

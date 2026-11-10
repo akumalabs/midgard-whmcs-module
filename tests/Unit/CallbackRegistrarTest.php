@@ -149,7 +149,7 @@ final class CallbackRegistrarTest extends TestCase
     /**
      * End-to-end verification contract: a callback signed with the secret the
      * registrar sent must still VERIFY when the verifier reads the secret back
-     * through SecretCrypto::unseal() (what callback.php does) — i.e.
+     * through SecretCrypto::unseal() (what callback.php does) - i.e.
      * encrypt-at-rest must not change the HMAC key material.
      */
     public function test_callback_verification_passes_with_encrypted_secret_at_rest(): void
@@ -176,7 +176,7 @@ final class CallbackRegistrarTest extends TestCase
 
     /**
      * Legacy installs hold the RAW secret (pre-encryption format). unseal()
-     * must pass it through unchanged — the stale-flag re-registration path
+     * must pass it through unchanged - the stale-flag re-registration path
      * re-sends the SAME raw secret to the panel instead of minting a new one.
      */
     public function test_legacy_raw_secret_is_reused_not_reencrypted(): void
@@ -196,7 +196,7 @@ final class CallbackRegistrarTest extends TestCase
     public function test_reseller_mode_registers_with_scoped_client(): void
     {
         // The registrar's default factory must pick up the reseller base
-        // path — asserted through Config::basePath on the same params, which
+        // path - asserted through Config::basePath on the same params, which
         // is what CallbackRegistrar::defaultClient() feeds into ApiClient.
         $params = [
             'serverhostname' => 'panel.example.com',
@@ -260,7 +260,7 @@ final class CallbackRegistrarTest extends TestCase
 
     /**
      * The flag stores the REGISTERED URL, so a legacy install whose flag is
-     * a timestamp (or a URL that no longer matches — scheme change, domain
+     * a timestamp (or a URL that no longer matches - scheme change, domain
      * change) is treated as stale and re-registers with the SAME secret.
      * This is the self-healing path for the production http registration.
      */

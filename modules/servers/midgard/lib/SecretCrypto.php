@@ -27,7 +27,7 @@ final class SecretCrypto
 
     /**
      * Encrypt a secret for at-rest storage. Throws when WHMCS's cipher is
-     * unavailable — a reversible base64 fallback is deliberately NOT offered
+     * unavailable - a reversible base64 fallback is deliberately NOT offered
      * (same trust domain as the service password fields, Master-locked
      * 2026-10-01 for credentials; the webhook secret gets the same bar).
      *
@@ -37,14 +37,14 @@ final class SecretCrypto
     {
         if (! function_exists('encrypt')) {
             throw new \RuntimeException(
-                'WHMCS encrypt() unavailable — refusing to store the webhook secret unencrypted.'
+                'WHMCS encrypt() unavailable - refusing to store the webhook secret unencrypted.'
             );
         }
 
         $encrypted = @\encrypt($secret);
         if (! is_string($encrypted) || $encrypted === '') {
             throw new \RuntimeException(
-                'WHMCS encrypt() failed — refusing to store the webhook secret unencrypted.'
+                'WHMCS encrypt() failed - refusing to store the webhook secret unencrypted.'
             );
         }
 

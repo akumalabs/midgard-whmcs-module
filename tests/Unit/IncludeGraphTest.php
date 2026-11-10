@@ -12,11 +12,11 @@ use PHPUnit\Framework\TestCase;
  * Every lib/*.php class MUST be eagerly required by midgard.php's require
  * block: the hooks/callback/ajax entry points all load midgard.php, but the
  * unit tests require classes explicitly and never boot the WHMCS include
- * graph — so a class loaded lazily at one call site ships a fatal
+ * graph - so a class loaded lazily at one call site ships a fatal
  * "Class not found" to every OTHER entry point, where catch-alls turn it
  * into a silent no-op. This exact failure shipped 2026-10-02: the
  * ClientAreaPageProductDetails hook referenced ClientAreaDisplay which was
- * never required — prod silently kept the native IP rows visible through
+ * never required - prod silently kept the native IP rows visible through
  * TWO releases while the suite stayed green.
  *
  * The graph test below fails the moment a new lib file is not required;

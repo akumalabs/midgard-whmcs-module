@@ -328,7 +328,7 @@ final class ProvisioningNetworkService
      * IMPORTANT: both IPv4 and IPv6 picking are now gated on their
      * respective $requireIpv4/$requireIpv6 flags. Previously IPv6 (and
      * IPv4) were picked opportunistically any time a matching address was
-     * available, regardless of what the caller actually requested — this
+     * available, regardless of what the caller actually requested - this
      * caused servers to be provisioned with IPv6 even when the "Require
      * IPv6" preflight box was unchecked.
      *

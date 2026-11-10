@@ -13,11 +13,11 @@ use PHPUnit\Framework\TestCase;
  * must disappear from the client area product details page for midgard
  * products (the module template already renders live IPv4/IPv6 in its spec
  * grid), while NON-midgard products keep WHMCS's default behavior untouched.
- * The DB columns themselves are never modified — admin visibility and
+ * The DB columns themselves are never modified - admin visibility and
  * search-by-IP depend on them.
  *
  * CONTRACT: ClientAreaPage* hook responses are MERGED into the template
- * vars. So the filter must return OVERRIDES ('' for each hidden key) —
+ * vars. So the filter must return OVERRIDES ('' for each hidden key) -
  * an unset() would be a silent no-op (live-verified 2026-10-02: the row
  * still rendered). The merge-simulation test below pins exactly that.
  *
@@ -70,7 +70,7 @@ final class ClientAreaDisplayTest extends TestCase
     /**
      * THE regression test for the live failure: WHMCS merges the hook
      * result into the template vars, so after the merge both IP vars must
-     * be '' — six-style templates guard the rows with {if $var}, hiding them.
+     * be '' - six-style templates guard the rows with {if $var}, hiding them.
      */
     public function test_whmcs_merge_semantics_result_in_blank_rows(): void
     {

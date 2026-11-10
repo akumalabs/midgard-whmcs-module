@@ -239,7 +239,7 @@ final class SyncService
     public static function syncHostingNetwork(int $serviceId, array $networkSummary): void
     {
         // Live 2026-10-01 (Master): the native WHMCS IP columns carry the
-        // REAL addresses again — they power the stock product-details page
+        // REAL addresses again - they power the stock product-details page
         // and make services searchable by IP in admin lists. The module's
         // own Server Overview grid stays the client-facing display; rounds
         // 11/12 emptied these columns only to kill STALE native rows, which
@@ -524,7 +524,7 @@ final class SyncService
         }
 
         // Month-to-date bandwidth lives at the payload root (not inside the
-        // panel `stats` block) — ride it along so the client area Bandwidth
+        // panel `stats` block) - ride it along so the client area Bandwidth
         // card shows real usage against the limit.
         if (array_key_exists('bandwidth_usage', $serverData)) {
             $clean['bandwidth_usage'] = $serverData['bandwidth_usage'];
@@ -625,7 +625,7 @@ final class SyncService
             // else in-flight is a rebuild of an existing server. The
             // midgard_provision_state column is the lifecycle discriminator
             // (default 'installing' at create, 'ready' after the first
-            // completion — a rebuild never returns to 'installing'); the
+            // completion - a rebuild never returns to 'installing'); the
             // previous runtime status stays as the BC fallback for callers
             // that do not pass the column. Live-fit finding 2026-10-01: a
             // brand-new create had empty runtime meta ('unknown' fallback)

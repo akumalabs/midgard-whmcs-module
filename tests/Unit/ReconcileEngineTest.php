@@ -10,7 +10,7 @@ use MidgardWhmcs\ReconcileEngine;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Scaling plan v2 Fase 3 — hybrid reconciliation engine.
+ * Scaling plan v2 Fase 3 - hybrid reconciliation engine.
  *
  * Strategy: services WITHOUT a configured panel row are skipped cheaply
  * (no HTTP), so rotation/cursor/lock/suspect behavior is exercised for real
@@ -72,8 +72,8 @@ final class ReconcileEngineTest extends TestCase
     public function test_suspects_include_transitional_runtime_and_stuck_dispatch(): void
     {
         $this->seedMidgardService(10, runtime: 'rebuilding');
-        $this->seedMidgardService(11, runtime: 'running'); // settled — NOT a suspect
-        $this->seedMidgardService(12, runtime: ''); // no meta yet — not a suspect
+        $this->seedMidgardService(11, runtime: 'running'); // settled - NOT a suspect
+        $this->seedMidgardService(12, runtime: ''); // no meta yet - not a suspect
 
         // Stuck dispatch for service 12 (queued, never sent).
         Capsule::table('mod_midgard_email_dispatch')->insert([
@@ -172,7 +172,7 @@ final class ReconcileEngineTest extends TestCase
 
     public function test_pending_dispatch_count_feeds_the_continuous_drain(): void
     {
-        // Fase 4 contract: batch = min(max(count, 10), 100) — the COUNT must
+        // Fase 4 contract: batch = min(max(count, 10), 100) - the COUNT must
         // cover exactly the rows the flush worker would try: queued, unsent,
         // under the attempt cap.
         $insert = function (string $hash, ?string $sentAt, int $attempts): void {

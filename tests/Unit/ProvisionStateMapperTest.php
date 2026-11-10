@@ -45,7 +45,7 @@ final class ProvisionStateMapperTest extends TestCase
     public function test_maps_panel_status_installed_to_ready(): void
     {
         // The panel's ServerStatus enum after a successful build is
-        // 'installed' (install lifecycle) — NOT a power state.
+        // 'installed' (install lifecycle) - NOT a power state.
         $mapped = ProvisionStateMapper::fromServerStatus(['status' => 'installed']);
         $this->assertSame('ready', $mapped['state']);
         $this->assertSame('', $mapped['error']);

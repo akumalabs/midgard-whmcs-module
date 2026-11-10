@@ -17,14 +17,14 @@ use PHPUnit\Framework\TestCase;
  *
  * Why the existing suite missed it: `TerminateIdempotencyTest` only tested the
  * pure helper `ApiClient::isGone()` directly. A wrong CLASS name at the call
- * site is invisible to that — PHP resolves static calls at runtime, so the
+ * site is invisible to that - PHP resolves static calls at runtime, so the
  * call site is never exercised by a unit test (ApiClient is `final`, so it
  * cannot be subclassed into a fake either).
  *
  * This test reads the real entry files and proves every `X::method(` static
  * call resolves to a method that actually exists on X. It is deliberately
  * textual + reflection-based: it needs no WHMCS boot, no HTTP, and no
- * database — and it fails loudly the moment a class name is mistyped.
+ * database - and it fails loudly the moment a class name is mistyped.
  */
 final class StaticCallSiteGuardTest extends TestCase
 {
@@ -47,7 +47,7 @@ final class StaticCallSiteGuardTest extends TestCase
             $source = (string) file_get_contents($path);
             $imports = $this->parseUseStatements($source);
 
-            // ClassName::method(  — skip $var::, self::, static::, parent::
+            // ClassName::method(  - skip $var::, self::, static::, parent::
             if (! preg_match_all('/(?<![\$>:\w])([A-Z][A-Za-z0-9_\\\\]*)::([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/', $source, $m, PREG_SET_ORDER)) {
                 continue;
             }
@@ -78,7 +78,7 @@ final class StaticCallSiteGuardTest extends TestCase
 
                 if (! method_exists($fqcn, $method)) {
                     $violations[] = sprintf(
-                        '%s: %s::%s() — method does not exist on %s',
+                        '%s: %s::%s() - method does not exist on %s',
                         $file,
                         $class,
                         $method,
@@ -112,7 +112,7 @@ final class StaticCallSiteGuardTest extends TestCase
         $this->assertStringNotContainsString(
             'MidgardApiException::isGone(',
             $source,
-            'MidgardApiException has no isGone() — calling it fatals every Terminate'
+            'MidgardApiException has no isGone() - calling it fatals every Terminate'
         );
     }
 
@@ -170,7 +170,7 @@ final class StaticCallSiteGuardTest extends TestCase
      * Map every class the module declares (in lib/ and the entry files) to the
      * file that declares it. PSR-4 only resolves one-class-per-file, so a
      * second class in the same file (MidgardApiException lives inside
-     * ApiClient.php) is otherwise invisible — the exact blind spot that hid
+     * ApiClient.php) is otherwise invisible - the exact blind spot that hid
      * the 2026-10-24 Terminate bug.
      *
      * @return array<string, string>

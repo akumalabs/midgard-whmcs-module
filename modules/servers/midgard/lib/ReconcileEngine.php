@@ -7,7 +7,7 @@ namespace MidgardWhmcs;
 use Illuminate\Database\Capsule\Manager as Capsule;
 
 /**
- * Cron reconciliation engine (scaling plan v2 Fase 3 — zero-config).
+ * Cron reconciliation engine (scaling plan v2 Fase 3 - zero-config).
  *
  * Replaces the legacy full-loop cron (every Active/Pending/Suspended service
  * synced every tick = 2 HTTP calls per service per tick). New semantics:
@@ -22,18 +22,18 @@ use Illuminate\Database\Capsule\Manager as Capsule;
  *      stable id rotation. The cursor (last hosting id swept) persists in
  *      the install settings table; each tick continues where the previous
  *      one stopped and wraps around. The freshness guarantee is EMERGENT:
- *      data age ≤ one full rotation — no window constant to tune per scale.
+ *      data age ≤ one full rotation - no window constant to tune per scale.
  *
  * Budget per tick: stop at 20 seconds elapsed OR 150 panel calls, whichever
  * comes first (the only constant, hardware-adaptive). The sweep IS the
  * reconciliation floor: it always rotates while services exist, so a tick's
- * cost is BOUNDED (≤20 s), never zero — "zero HTTP" holds only while no
+ * cost is BOUNDED (≤20 s), never zero - "zero HTTP" holds only while no
  * Midgard services exist. Freshness of the mirror is emergent (≤ one full
  * rotation) with no per-scale tuning anywhere.
  *
  * Overlap lock: a `reconcile_lock` install setting (pid|iso8601) while the
  * engine runs; the next tick skips while the lock is younger than 10
- * minutes and TAKES OVER an older one — a hard-killed cron can never
+ * minutes and TAKES OVER an older one - a hard-killed cron can never
  * deadlock the rotation (self-healing, no manual intervention).
  */
 final class ReconcileEngine
@@ -113,7 +113,7 @@ final class ReconcileEngine
                     ->all();
 
                 if ($batch === []) {
-                    // Rotation complete — start from the beginning next tick.
+                    // Rotation complete - start from the beginning next tick.
                     $store->setInstallSetting(self::CURSOR_KEY, '0');
                     break;
                 }
@@ -141,7 +141,7 @@ final class ReconcileEngine
 
     /**
      * Service ids needing an URGENT sync: transitional runtime status or a
-     * queued, unsent credentials dispatch (local queries only — zero HTTP).
+     * queued, unsent credentials dispatch (local queries only - zero HTTP).
      *
      * @return list<int>
      */
@@ -179,7 +179,7 @@ final class ReconcileEngine
         $params = $this->paramsForService($serviceId);
 
         if ($params === null) {
-            return false; // unconfigured/removed — nothing to call
+            return false; // unconfigured/removed - nothing to call
         }
 
         try {
@@ -261,7 +261,7 @@ final class ReconcileEngine
             $startedAt = strtotime((string) substr($raw, (int) strrpos($raw, '|') + 1));
 
             if ($startedAt !== false && (time() - $startedAt) < self::LOCK_STALE_SECONDS) {
-                return false; // fresh lock — another tick is running
+                return false; // fresh lock - another tick is running
             }
         }
 

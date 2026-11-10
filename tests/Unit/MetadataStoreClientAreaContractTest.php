@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
  * Contract lock for the client-area meta keys (runtime status, stats
  * snapshot, OS name). This store silently DROPS any key that is not
  * registered in get() + upsert() + defaultMeta() + ensureMetaColumns()
- * — the sealed-password incident class. midgard_runtime_status once
+ * - the sealed-password incident class. midgard_runtime_status once
  * slipped through exactly that way: SyncService wrote it, upsert()
  * discarded it, and the client area action bar resolved to UNKNOWN
  * forever while the server was actually running.

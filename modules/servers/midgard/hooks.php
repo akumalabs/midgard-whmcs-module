@@ -94,7 +94,7 @@ function midgard_cronFlushQueuedPasswordEmails(): void
 
     try {
         // Continuous drain (scaling plan v2 Fase 4): batch size follows the
-        // backlog — small backlogs keep the legacy 10-row behavior, big
+        // backlog - small backlogs keep the legacy 10-row behavior, big
         // backlogs drain up to 100/tick (≈0,3 email/s SMTP ceiling). No
         // threshold, no setting: batch = min(max(count, 10), 100).
         $count = $store->pendingPasswordDispatchCount();
@@ -113,7 +113,7 @@ function midgard_cronFlushQueuedPasswordEmails(): void
         }
 
         // WHMCS client id comes from tblhosting (midgard_user_id in the meta
-        // table is the PANEL user id — never use it as a localAPI userid).
+        // table is the PANEL user id - never use it as a localAPI userid).
         $whmcsUserid = (int) Capsule::table('tblhosting')->where('id', $serviceId)->value('userid');
         $params = [
             'serviceid' => $serviceId,
@@ -189,7 +189,7 @@ add_hook('AfterCronJob', 1, function (): void {
     midgard_cronFlushQueuedPasswordEmails();
 
     // Auto-prune (scaling plan v2 Fase 4.4): local-only, zero HTTP. Sent
-    // dispatch rows older than 90 days leave the table — keeps the async
+    // dispatch rows older than 90 days leave the table - keeps the async
     // email queue tiny without any retention setting.
     try {
         \MidgardWhmcs\MetadataStore::pruneSentEmailDispatches(90);
@@ -199,7 +199,7 @@ add_hook('AfterCronJob', 1, function (): void {
 
     // Hybrid reconciliation (scaling plan v2 Fase 3): suspects first, then a
     // budget-bounded oldest-first sweep. Replaces the legacy full-loop sync
-    // (every service, every tick) — steady state costs ZERO HTTP calls.
+    // (every service, every tick) - steady state costs ZERO HTTP calls.
     try {
         (new \MidgardWhmcs\ReconcileEngine())->run(new MetadataStore());
     } catch (\Throwable $e) {
@@ -251,7 +251,7 @@ add_hook('EmailPreSend', 1, function (array $vars): array {
                 'relid' => (int) ($vars['relid'] ?? 0),
                 'messagename' => $messageName,
             ], [
-                'reason' => 'Blocked WHMCS default welcome email for Midgard service — Midgard sends its own credentials email.',
+                'reason' => 'Blocked WHMCS default welcome email for Midgard service - Midgard sends its own credentials email.',
             ], null, []);
 
             return ['abortsend' => true];
@@ -262,12 +262,12 @@ add_hook('EmailPreSend', 1, function (array $vars): array {
         // for this service. WHMCS may auto-fire the product's configured welcome
         // email template (which may have a custom name, bypassing Guard 2) when
         // the service reaches Active. We allow explicit admin re-sends by
-        // checking that the email being sent lacks Midgard credentials — if it
+        // checking that the email being sent lacks Midgard credentials - if it
         // already has our password merge fields, it's a legitimate re-send.
         //
         // Scoped ONLY to welcome/credentials templates. Invoices, payment
         // confirmations, suspension notices, and renewal reminders pass through
-        // untouched — those must never be suppressed.
+        // untouched - those must never be suppressed.
         $isConfiguredWelcomeTemplate = $messageName !== '' && strcasecmp($messageName, $configuredTemplate) === 0;
         $isLikelyWelcome = $messageName !== '' && EmailTemplateGuard::isLikelyWelcomeOrCredentialsTemplate($messageName);
 
@@ -282,7 +282,7 @@ add_hook('EmailPreSend', 1, function (array $vars): array {
                 'relid' => (int) ($vars['relid'] ?? 0),
                 'messagename' => $messageName,
             ], [
-                'reason' => 'Blocked duplicate welcome email — Midgard credentials already dispatched for this service.',
+                'reason' => 'Blocked duplicate welcome email - Midgard credentials already dispatched for this service.',
             ], null, []);
 
             return ['abortsend' => true];
@@ -305,7 +305,7 @@ add_hook('EmailPreSend', 1, function (array $vars): array {
 // Client area polish: the module template already renders live IPv4/IPv6 in
 // its spec grid, so the native WHMCS "Dedicated IP" / "Assigned IPs" rows
 // would duplicate them on the client area page. Hide the DISPLAY variables
-// for midgard products only — the DB columns stay live so admins keep
+// for midgard products only - the DB columns stay live so admins keep
 // product details and search-by-IP in the service lists.
 add_hook('ClientAreaPageProductDetails', 1, function (array $vars): array {
     try {

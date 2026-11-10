@@ -35,12 +35,12 @@ final class CallbackRegistrar
      * @param array<string, mixed> $params WHMCS module params (server* keys).
      * @param MetadataStore $store metadata store (owns the install KV table).
      * @param callable|null $clientFactory optional factory returning an object
-     *        with registerWebhook(string $url, string $secret): array — used
+     *        with registerWebhook(string $url, string $secret): array - used
      *        by tests; defaults to a mode-aware ApiClient.
      * @param int|null $now optional fixed timestamp (tests).
      * @return array{status: string, url: string, reason: string}
      *         status: 'registered' (POST succeeded this run) or 'skipped'
-     *         (flag already set — nothing sent).
+     *         (flag already set - nothing sent).
      * @throws \Throwable when the panel POST fails (flag stays unset; the
      *         next call retries with the same persisted secret).
      */
@@ -55,7 +55,7 @@ final class CallbackRegistrar
         // Ensure the secret exists FIRST (persisted before any HTTP traffic):
         // a crash mid-registration then retries with the identical secret.
         // At rest the secret is stored WHMCS-encrypted ('enc:' prefix,
-        // SecretCrypto) — the raw 64-hex value never sits in the KV table.
+        // SecretCrypto) - the raw 64-hex value never sits in the KV table.
         $secret = SecretCrypto::unseal(
             (string) $store->getInstallSetting(self::SETTING_SECRET)
         );
@@ -80,7 +80,7 @@ final class CallbackRegistrar
         if ($url === '') {
             // Cannot resolve this install's own URL (CLI cron without
             // SERVER_NAME and no systemurl/IP fallback). Do NOT set the
-            // flag — retry on a later call when the URL is resolvable.
+            // flag - retry on a later call when the URL is resolvable.
             throw new \RuntimeException(
                 'Unable to resolve the WHMCS System URL for callback registration.'
             );
@@ -115,11 +115,11 @@ final class CallbackRegistrar
 
     /**
      * Callback deliveries MUST hit https. Several WHMCS hosts sit behind a
-     * reverse proxy (Cloudflare/nginx) that 301s http→https — Guzzle then
+     * reverse proxy (Cloudflare/nginx) that 301s http→https - Guzzle then
      * follows the redirect and the signed POST degrades to a GET, which the
      * callback endpoint can never verify. resolveSystemUrl() may return an
      * http:// URL (systemurl misconfig, tblservers IP fallback, $_SERVER
-     * fallback), so the scheme is normalized here — mirroring Config's
+     * fallback), so the scheme is normalized here - mirroring Config's
      * rejection of plaintext panel URLs.
      */
     private static function forceHttps(string $url): string
@@ -135,14 +135,14 @@ final class CallbackRegistrar
      * Resolve the WHMCS System URL for this install.
      *
      * Verified sources, in priority order:
-     *   1. $params['systemurl'] — WHMCS passes the System URL into module
+     *   1. $params['systemurl'] - WHMCS passes the System URL into module
      *      params on client-area and some admin paths.
-     *   2. The "SystemURL" constant — defined by WHMCS ≥ 8.11 in
+     *   2. The "SystemURL" constant - defined by WHMCS ≥ 8.11 in
      *      whmcs/inc/inifuncs.php after the init bootstraps.
-     *   3. The server row's configured IP address (tblservers.ipaddress) —
+     *   3. The server row's configured IP address (tblservers.ipaddress) -
      *      set by the admin on the same server entry that holds the API
      *      token; present in cron/console contexts.
-     *   4. $_SERVER['SERVER_NAME'] / HTTP_HOST / SERVER_ADDR — the
+     *   4. $_SERVER['SERVER_NAME'] / HTTP_HOST / SERVER_ADDR - the
      *      traditional fallback for web-served requests.
      *
      * Returns '' when nothing resolvable is available; the caller surfaces
@@ -175,7 +175,7 @@ final class CallbackRegistrar
                     return 'http://' . $ip;
                 }
             } catch (\Throwable $e) {
-                // Table unavailable (unit tests / partial boot) — fall through.
+                // Table unavailable (unit tests / partial boot) - fall through.
             }
         }
 
@@ -201,7 +201,7 @@ final class CallbackRegistrar
 
     /**
      * Mode-aware API client (reseller connections must register via their
-     * own scoped base path — the webhook belongs to the reseller token).
+     * own scoped base path - the webhook belongs to the reseller token).
      */
     private static function defaultClient(array $params): ApiClient
     {

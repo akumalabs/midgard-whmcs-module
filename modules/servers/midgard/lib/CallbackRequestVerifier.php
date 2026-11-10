@@ -28,7 +28,7 @@ final class CallbackRequestVerifier
 
     /**
      * Event family accepted by this install (scaling plan v2 Fase 2).
-     * Anything outside this list is ACKNOWLEDGED with 200 but NOT processed —
+     * Anything outside this list is ACKNOWLEDGED with 200 but NOT processed -
      * the panel must never retry-spam an older module for events it does not
      * know (deploy-order safety, both directions).
      */
@@ -153,7 +153,7 @@ final class CallbackRequestVerifier
         }
 
         // The bare hex digest is accepted too: the prefix is part of the
-        // wire format, but rejecting it twice over adds no security — the
+        // wire format, but rejecting it twice over adds no security - the
         // HMAC comparison below is the actual gate.
         return $signature;
     }

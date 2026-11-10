@@ -19,7 +19,7 @@ final class ClientAreaCredentials
     /**
      * Default login user for an image distro: Windows images use
      * Administrator, everything else (ubuntu/debian/centos/rocky/alma/…)
-     * uses root. Empty/unknown distros fall back to root — the fleet is
+     * uses root. Empty/unknown distros fall back to root - the fleet is
      * Linux-majority and root is the historical default for cloud images.
      *
      * @param string|null $distro os_images.distro (e.g. "windows", "debian")
@@ -34,7 +34,7 @@ final class ClientAreaCredentials
     /**
      * Fetch the stored OS password via the admin panel endpoint.
      * Returns the plaintext string; throws MidgardApiException on 404
-     * (password not stored) — callers map that to a customer-readable
+     * (password not stored) - callers map that to a customer-readable
      * message and never expose the raw exception text.
      */
     public static function fetchPassword(ApiClient $client, int $serverId): string

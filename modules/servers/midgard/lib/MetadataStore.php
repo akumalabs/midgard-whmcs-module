@@ -121,7 +121,7 @@ class MetadataStore implements PasswordDispatchStore
         // Drop any PENDING credentials-email dispatch for this service:
         // clear() means the server mapping is gone (terminate, or the
         // reuse-path 404 reset). A pending row without meta would defer
-        // "provision_state_unknown" forever — and mailing a terminated
+        // "provision_state_unknown" forever - and mailing a terminated
         // server's credentials would be plain wrong. SENT rows are kept:
         // they are the audit trail AND the re-arm basis for a future
         // re-provision of the same service.
@@ -190,7 +190,7 @@ class MetadataStore implements PasswordDispatchStore
             return $dispatchHash;
         } catch (\Throwable $e) {
             // Row already exists (duplicate dispatch key). Historically this
-            // returned null — which silently ABORTED queueing and left rows
+            // returned null - which silently ABORTED queueing and left rows
             // stuck forever when a claim was interrupted before send (seen in
             // production: credentials email never dispatched). Recycle instead:
             //  - sent before            → re-arm (a new email must go out);
@@ -213,12 +213,12 @@ class MetadataStore implements PasswordDispatchStore
                 return $dispatchHash;
             }
 
-            // Already queued and unsent — keep its state, the worker owns it.
+            // Already queued and unsent - keep its state, the worker owns it.
             if (Capsule::table(self::EMAIL_TABLE)->where('dispatch_hash', $dispatchHash)->exists()) {
                 return $dispatchHash;
             }
 
-            // No row and the insert failed — a real DB error, surface it.
+            // No row and the insert failed - a real DB error, surface it.
             throw $e;
         }
     }
@@ -311,7 +311,7 @@ class MetadataStore implements PasswordDispatchStore
 
     /**
      * Delete sent dispatch rows older than $days (scaling plan v2 Fase 4.4).
-     * Local-only and free — called from the cron hook so the async email
+     * Local-only and free - called from the cron hook so the async email
      * queue table can never grow unbounded. Returns the affected row count.
      */
     public static function pruneSentEmailDispatches(int $days = 90): int
@@ -328,7 +328,7 @@ class MetadataStore implements PasswordDispatchStore
     /**
      * Install-wide key/value settings (table mod_midgard_install_settings,
      * key PK). Used for install-scoped state that is not tied to any single
-     * service — e.g. the callback registrar's "webhook registered" flag and
+     * service - e.g. the callback registrar's "webhook registered" flag and
      * its HMAC secret.
      */
     public function getInstallSetting(string $key): ?string
@@ -370,7 +370,7 @@ class MetadataStore implements PasswordDispatchStore
 
     /**
      * True when a dispatch row exists for this service that was claimed but
-     * never sent — used by the async worker to re-attach the stored password.
+     * never sent - used by the async worker to re-attach the stored password.
      */
     public function pendingDispatchForService(int $serviceId): ?array
     {
@@ -396,8 +396,8 @@ class MetadataStore implements PasswordDispatchStore
      *
      * Stale locks (e.g. left behind by a PHP fatal error/OOM kill that
      * skipped the finally block) expire after LOCK_STALE_SECONDS (30
-     * minutes) — comfortably longer than any real provisioning attempt
-     * should take — so a genuinely abandoned lock doesn't permanently block
+     * minutes) - comfortably longer than any real provisioning attempt
+     * should take - so a genuinely abandoned lock doesn't permanently block
      * future retries.
      *
      * @return bool True if the lock was acquired, false if another attempt
@@ -467,7 +467,7 @@ class MetadataStore implements PasswordDispatchStore
         // hasTable/hasColumn/ensureMetaColumns probing for the rest of the
         // process lifetime. A module table dropped MID-PROCESS (after a
         // successful ensureSchema in the same request) is therefore NOT
-        // re-created — callers fail with a DB error instead. Out-of-process
+        // re-created - callers fail with a DB error instead. Out-of-process
         // requests re-run the check, which is the supported recovery path.
         $schema = Capsule::schema();
 

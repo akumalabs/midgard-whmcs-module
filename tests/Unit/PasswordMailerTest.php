@@ -291,7 +291,7 @@ namespace MidgardWhmcs\Tests\Unit {
         public function test_queue_refuses_to_persist_unencrypted_without_whmcs_encryption(): void
         {
             // Simulate a WHMCS cipher that does not work: the queue must
-            // refuse entirely — claim released, nothing sealed, nothing
+            // refuse entirely - claim released, nothing sealed, nothing
             // queued. A reversible base64 blob at rest is Master-forbidden.
             require_once __DIR__.'/shim/disable_whmcs_encryption.php';
             $store = new FakeMetadataStore();
@@ -394,7 +394,7 @@ namespace MidgardWhmcs\Tests\Unit {
             $store = new FakeMetadataStore(); // no midgard_pending_password
 
             // Contract change (prod incident 2026-09-14): the cron worker must
-            // SEE the failure — a silent return here used to burn all 5
+            // SEE the failure - a silent return here used to burn all 5
             // attempts with last_error never recorded.
             $this->expectException(\RuntimeException::class);
             $this->expectExceptionMessage('Sealed credentials missing');

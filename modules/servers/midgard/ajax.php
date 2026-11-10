@@ -6,15 +6,15 @@ declare(strict_types=1);
  * Midgard client-area action proxy (server-side).
  *
  * The browser NEVER sees the panel API token, the console websocket URL,
- * or the VNC password — every panel call happens here, gated by:
+ * or the VNC password - every panel call happens here, gated by:
  *   1. A WHMCS client session that OWNS the service ($_SESSION['uid']),
  *      plus an X-Midgard-CSRF echo of the per-session token stamped into
  *      the client area template (defence against CSRF on state-changing
  *      actions; the api-style header cannot be forged cross-origin).
  *   2. The service must be an Active/Suspended `midgard` product.
- *   3. Admin-mode connection only — power/rebuild/console are admin
+ *   3. Admin-mode connection only - power/rebuild/console are admin
  *      endpoints; reseller tokens get a hard 403 (the client area hides
- *      the action bar in reseller mode as well — this is the second lock).
+ *      the action bar in reseller mode as well - this is the second lock).
  *
  * Endpoints (POST unless noted, JSON in/out):
  *   action=osimages   GET-style: eligible OS templates for the rebuild modal
@@ -22,7 +22,7 @@ declare(strict_types=1);
  *   action=power      {action: start|stop|restart|shutdown|reset}
  *   action=rebuild    {os_image_id, password?, name?, hostname?}
  *   action=sso        issues a panel SSO ticket {url} for the console
- *                     (the console itself is served by the PANEL — the
+ *                     (the console itself is served by the PANEL - the
  *                     button opens {panel}/login?sso_ticket=…; the ticket
  *                     value is never logged)
  *
@@ -137,7 +137,7 @@ try {
     switch ($action) {
         case 'credentials':
             // On-demand password reveal. The plaintext NEVER renders into the
-            // initial page HTML — the grid shows a masked placeholder and the
+            // initial page HTML - the grid shows a masked placeholder and the
             // value is fetched only here, behind session+CSRF+ownership.
             // Log discipline: shapes only, never the password itself.
             try {
@@ -167,7 +167,7 @@ try {
             // Rename server (name + optional hostname). The panel auto-slugs
             // the hostname when omitted and syncs the PVE config name. Hostname
             // INSIDE the guest OS is not touched (rebuild-only, per panel
-            // provisioning contract) — the UI communicates this separately.
+            // provisioning contract) - the UI communicates this separately.
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 midgard_ajax_respond(405, ['status' => 'error', 'message' => 'Method not allowed.']);
             }
@@ -235,7 +235,7 @@ try {
             midgard_ajax_respond(200, ['status' => 'ok', 'data' => [
                 'name' => $newName,
                 'hostname' => $newHostname,
-                // The change is meta/PVE-config only — no reboot needed; the
+                // The change is meta/PVE-config only - no reboot needed; the
                 // reboot note applies to the OS-internal hostname (rebuild).
                 'reboot_required' => false,
             ]]);
@@ -252,7 +252,7 @@ try {
             $taskStatus = '';
             try {
                 // The progress endpoint returns the task object directly
-                // ({status, step, progress}) — same envelope the
+                // ({status, step, progress}) - same envelope the
                 // ProvisionStateMapper consumes in syncFromPanel.
                 $progress = $client->installProgress($serverId);
                 $taskStatus = strtolower(trim((string) ($progress['status'] ?? '')));
@@ -271,7 +271,7 @@ try {
 
             // Live identity + OS from the SAME payload the poll already
             // fetched: a rebuild renames the server and swaps the OS image
-            // — the panel flips os_image_id at REBUILD-JOB START (see
+            // - the panel flips os_image_id at REBUILD-JOB START (see
             // RebuildServerJob $updateData), so the new OS name appears
             // exactly when the panel's own UI shows it. All of it reaches
             // the page WITHOUT a manual reload.
@@ -295,7 +295,7 @@ try {
             if ($liveStatus !== '') {
                 // Persist the EFFECTIVE status so the next full page render
                 // sees the same truth (patchMeta is a targeted single-column
-                // write — safe to run alongside syncFromPanel's own upsert).
+                // write - safe to run alongside syncFromPanel's own upsert).
                 try {
                     $store->patchMeta($serviceId, ['midgard_runtime_status' => $effective]);
                 } catch (\Throwable $ignored) {
@@ -322,7 +322,7 @@ try {
         case 'refresh':
             // Explicit client-triggered resync (used by admin-side tooling;
             // client JS now polls 'status' which refreshes inline).
-            // includeProgress: TRUE — a refresh mid-rebuild must not write
+            // includeProgress: TRUE - a refresh mid-rebuild must not write
             // the stale pre-rebuild power status over the task's truth.
             try {
                 \MidgardWhmcs\SyncService::syncFromPanel($params, $store, true);
@@ -365,7 +365,7 @@ try {
 
             midgard_ajax_respond(200, ['status' => 'ok', 'data' => $eligible]);
 
-            // no break — exits inside respond
+            // no break - exits inside respond
 
         case 'power':
             $powerAction = (string) ($_POST['action_param'] ?? '');

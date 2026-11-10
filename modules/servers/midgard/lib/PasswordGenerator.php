@@ -31,14 +31,14 @@ final class PasswordGenerator
 
         // The panel validates passwords with Password::min(8)->letters()
         // ->mixedCase()->numbers()->symbols(). A purely random draw from the
-        // alphabet can miss a required class, so guarantee all four —
+        // alphabet can miss a required class, so guarantee all four -
         // otherwise server creation fails with a 422 the operator never sees.
         // Re-check after each pass: a later replacement can land on a
         // position that carried an earlier guaranteed class. Replacements
         // never touch position 0 (kept alphanumeric, see above).
         $guards = [
             // Guards draw ONLY from the same ambiguity-free classes as
-            // ALPHABET above — a plain random_int(0, 9) here used to inject
+            // ALPHABET above - a plain random_int(0, 9) here used to inject
             // '0'/'1' (and chr() loops could inject 'I'/'O'/'l'), leaking
             // ambiguous characters the alphabet deliberately excludes.
             '/\d/' => fn () => self::DIGITS[random_int(0, strlen(self::DIGITS) - 1)],
@@ -56,7 +56,7 @@ final class PasswordGenerator
                 }
             }
             if (! $replaced) {
-                break; // a full pass with every class present — done
+                break; // a full pass with every class present - done
             }
         }
 

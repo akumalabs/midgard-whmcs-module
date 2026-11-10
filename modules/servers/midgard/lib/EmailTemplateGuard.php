@@ -150,7 +150,7 @@ final class EmailTemplateGuard
      *
      * When a Midgard service has already received its credentials email,
      * ANY subsequent email matching these keywords is suppressed to prevent
-     * duplicates — unless the email explicitly carries Midgard merge fields
+     * duplicates - unless the email explicitly carries Midgard merge fields
      * (admin-initiated re-send).
      */
     public static function isLikelyWelcomeOrCredentialsTemplate(string $messageName): bool

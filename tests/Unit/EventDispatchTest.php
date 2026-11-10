@@ -11,7 +11,7 @@ use MidgardWhmcs\MetadataStore;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Scaling plan v2 Fase 2 — event dispatch contract of the module callback.
+ * Scaling plan v2 Fase 2 - event dispatch contract of the module callback.
  *
  * Locks:
  *  - the legacy build.completed envelope flows EXACTLY as before;
@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  *    error code, is idempotent (replay = same state), and sends NO email;
  *  - rebuild.completed persists the fresh identity payload (name, hostname,
  *    os name, running status) into the SAME meta keys syncFromPanel writes;
- *  - unknown events are acknowledged ('ignored') — the endpoint answers 200,
+ *  - unknown events are acknowledged ('ignored') - the endpoint answers 200,
  *    never 5xx, so an older module never triggers the panel's retry ladder;
  *  - the verifier accepts the known event family and rejects others.
  *
@@ -198,7 +198,7 @@ final class EventDispatchTest extends TestCase
     /**
      * Master-locked contract (2026-10-01): a rebuild NEVER mails credentials.
      * Even a stuck UNSENT create-email row stays owned by the cron drain
-     * alone — the rebuild-completed event must not flush it (the sealed
+     * alone - the rebuild-completed event must not flush it (the sealed
      * password is the PRE-rebuild one and may no longer be valid).
      */
     public function test_rebuild_completed_never_touches_pending_email_dispatch(): void

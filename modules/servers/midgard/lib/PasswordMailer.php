@@ -10,7 +10,7 @@ final class PasswordMailer
      * Queue the one-time credentials email for async delivery by the
      * WHMCS cron worker (see hooks.php AfterCronJob). The password is
      * sealed into the service metadata immediately, so the CreateAccount
-     * request never blocks on SMTP — slow mail servers can no longer
+     * request never blocks on SMTP - slow mail servers can no longer
      * 504 provisioning, and a failed send can no longer report failure
      * AFTER the server was successfully deployed.
      *
@@ -25,7 +25,7 @@ final class PasswordMailer
 
         $dispatchHash = $store->claimPasswordDispatch($serviceId, $serverUuid);
         if ($dispatchHash === null) {
-            // Already claimed (idempotency guard) — nothing to do.
+            // Already claimed (idempotency guard) - nothing to do.
             return;
         }
 
@@ -41,7 +41,7 @@ final class PasswordMailer
             // why, and never write a reversible base64 blob (that is
             // encoding, not encryption).
             if (! str_starts_with($sealed, 'enc:')) {
-                // The outer catch releases the claim — keep a single release
+                // The outer catch releases the claim - keep a single release
                 // point; here we only refuse loudly.
                 if (class_exists(\MidgardWhmcs\DiagnosticLogger::class)) {
                     \MidgardWhmcs\DiagnosticLogger::log('passwordEmailQueueRefused', [
@@ -50,7 +50,7 @@ final class PasswordMailer
                 }
 
                 throw new \RuntimeException(
-                    'WHMCS encrypt() unavailable — refusing to store credentials unencrypted; credentials email not queued.'
+                    'WHMCS encrypt() unavailable - refusing to store credentials unencrypted; credentials email not queued.'
                 );
             }
 
@@ -88,9 +88,9 @@ final class PasswordMailer
      *     so that stock WHMCS email templates also render credentials correctly.
      *
      * Two call shapes:
-     *   - Sync (legacy/immediate): pass $password — a fresh dispatch is claimed
+     *   - Sync (legacy/immediate): pass $password - a fresh dispatch is claimed
      *     and released again when sending fails.
-     *   - Async (cron worker): pass only $dispatchHash — the sealed password is
+     *   - Async (cron worker): pass only $dispatchHash - the sealed password is
      *     loaded from metadata and the dispatch row is kept on failure so the
      *     next cron run can retry.
      *
@@ -106,7 +106,7 @@ final class PasswordMailer
         $serviceId = (int) ($params['serviceid'] ?? 0);
         if ($serviceId <= 0 || trim($serverUuid) === '') {
             // Async path: the dispatch row guarantees a server_uuid existed at
-            // queue time — an empty one here means the module tables are
+            // queue time - an empty one here means the module tables are
             // corrupt. Fail loudly so the cron worker records last_error
             // instead of silently burning the attempt counter.
             if ($dispatchHash !== null) {
@@ -134,7 +134,7 @@ final class PasswordMailer
                 if ($password === null || trim($password) === '') {
                     // Nothing sealed (queue() failed to persist, or the blob is
                     // corrupt). Throwing records last_error on the dispatch row
-                    // and keeps it queued for a manual re-arm — a silent return
+                    // and keeps it queued for a manual re-arm - a silent return
                     // here used to burn all 5 attempts with no trace (prod
                     // incident 2026-09-14: upsert() dropped the sealed blob
                     // because the column was missing from the schema).
@@ -265,7 +265,7 @@ final class PasswordMailer
     /**
      * Seal a password into metadata storage using WHMCS's own encryption
      * (same trust domain as the service password fields). Throws when the
-     * cipher is unavailable — queue() releases its dispatch claim on the
+     * cipher is unavailable - queue() releases its dispatch claim on the
      * throw, so no reversible blob is ever persisted.
      *
      * @throws \RuntimeException when encrypt() is missing or fails
@@ -280,7 +280,7 @@ final class PasswordMailer
         }
 
         throw new \RuntimeException(
-            'WHMCS encrypt() unavailable — refusing to store credentials unencrypted.'
+            'WHMCS encrypt() unavailable - refusing to store credentials unencrypted.'
         );
     }
 
@@ -304,7 +304,7 @@ final class PasswordMailer
         }
 
         // Legacy 'plain:' blobs (the removed base64 fallback) are no longer
-        // readable — deprecated 2026-10-01, Master-locked: a password that
+        // readable - deprecated 2026-10-01, Master-locked: a password that
         // sat unencrypted in metadata is treated as compromised and never
         // reused. The stale blob is wiped by the next send's targeted clear
         // (or the dispatch row ages out); the caller reports the standard
@@ -314,7 +314,7 @@ final class PasswordMailer
 
     private static function clearSealedPassword(MetadataStore $store, int $serviceId): void
     {
-        // Targeted clear — see MetadataStore::patchMeta() for why a full
+        // Targeted clear - see MetadataStore::patchMeta() for why a full
         // upsert here would race with concurrent sync writes.
         if (trim((string) ($store->get($serviceId)['midgard_pending_password'] ?? '')) !== '') {
             $store->patchMeta($serviceId, ['midgard_pending_password' => '']);

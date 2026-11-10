@@ -80,7 +80,7 @@ final class CallbackHandlerTest extends TestCase
     private function seedService(int $serviceId, int $serverId, string $serverUuid): void
     {
         // tblservers: the gate/mailer resolve the panel connection from here.
-        // (First() only — additional services in the same test reuse it.)
+        // (First() only - additional services in the same test reuse it.)
         if (! Capsule::table('tblservers')->where('id', 5)->exists()) {
             Capsule::table('tblservers')->insert([
                 'id' => 5,
@@ -169,7 +169,7 @@ final class CallbackHandlerTest extends TestCase
         $hash14 = $this->enqueueDispatch(14, 'uuid-903');
         $this->store->finalizePasswordDispatch(14, $hash14);
 
-        // Service 15 was queued but its send never finalized — the webhook
+        // Service 15 was queued but its send never finalized - the webhook
         // attempts its send; the gate is unreachable here → stays not_ready
         // (cron will deliver it later). The already-sent sibling is reported
         // through the aggregate 'already_sent'... but service 15 returned
@@ -180,7 +180,7 @@ final class CallbackHandlerTest extends TestCase
         $this->assertSame('not_ready', (new CallbackHandler())->handle(['server_id' => 903]));
 
         // Releasing the pending dispatch (sync-path send failure) returns the
-        // service to "zero rows" = not_ready — NEVER already_sent — so an
+        // service to "zero rows" = not_ready - NEVER already_sent - so an
         // ambiguous re-send can't happen; the cron/queue re-arm owns it.
         $this->store->releasePasswordDispatch($hash15);
         $this->assertSame('not_ready', (new CallbackHandler())->handle(['server_id' => 903]));
@@ -208,7 +208,7 @@ final class CallbackHandlerTest extends TestCase
         $this->store->patchMeta(18, ['midgard_pending_password' => '']);
 
         // The real gate hits cURL here; accept both "gate blocked" outcomes
-        // only if the environment somehow reaches the network — the contract
+        // only if the environment somehow reaches the network - the contract
         // assertions below hold either way.
         $status = (new CallbackHandler())->handle(['server_id' => 905]);
 
@@ -228,7 +228,7 @@ final class CallbackHandlerTest extends TestCase
 /**
  * Test-only bridge: PasswordMailer::queue()'s seal() is private, so the
  * probe re-uses queue() itself with a stubbed dispatch store write. Simply
- * patching meta directly is equivalent — the blob column is what the async
+ * patching meta directly is equivalent - the blob column is what the async
  * send reads.
  */
 final class PasswordMailerQueueProbe

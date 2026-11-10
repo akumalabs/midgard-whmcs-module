@@ -8,7 +8,7 @@ use MidgardWhmcs\CallbackRequestVerifier;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Pure verification of inbound build-completed callbacks — no WHMCS
+ * Pure verification of inbound build-completed callbacks - no WHMCS
  * bootstrap required (contract f2-c2: HMAC + ±300s window, hash_equals).
  *
  * @covers \MidgardWhmcs\CallbackRequestVerifier

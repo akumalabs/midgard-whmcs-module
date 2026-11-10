@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Real-sqlite tests for the password dispatch claim lifecycle. The duplicate
  * claim path used to return null and silently strand rows (credentials email
- * never dispatched — production incident 2026-09-11).
+ * never dispatched - production incident 2026-09-11).
  *
  * @covers \MidgardWhmcs\MetadataStore::claimPasswordDispatch
  */
@@ -47,7 +47,7 @@ class MetadataStoreDispatchTest extends TestCase
             ->where('dispatch_hash', $hash1)
             ->update(['queued_at' => null, 'queue_attempts' => 3, 'last_error' => 'old failure']);
 
-        // A second claim must NOT return null (the old bug) — it recycles.
+        // A second claim must NOT return null (the old bug) - it recycles.
         $hash2 = $this->store->claimPasswordDispatch(7, 'uuid-7');
         $this->assertSame($hash1, $hash2);
 
@@ -129,9 +129,9 @@ class MetadataStoreDispatchTest extends TestCase
         // The burst-race: a SyncService-style RMW built from a pre-seal get()
         // must NOT wipe a blob that was sealed after that get().
         $this->store->upsert(31, ['midgard_server_id' => '7']);
-        $stale = $this->store->get(31); // sync's read — no blob yet
+        $stale = $this->store->get(31); // sync's read - no blob yet
         $this->store->patchMeta(31, ['midgard_pending_password' => 'plain:U2VjcmV0UGFzcw==']); // queue() seals
-        $this->store->upsert(31, $stale); // sync's write — blob-less array
+        $this->store->upsert(31, $stale); // sync's write - blob-less array
 
         $this->assertSame(
             'plain:U2VjcmV0UGFzcw==',
@@ -149,7 +149,7 @@ class MetadataStoreDispatchTest extends TestCase
 
     public function test_clear_drops_pending_dispatch_but_keeps_sent_history(): void
     {
-        // Pending row for a terminated service must not outlive its meta —
+        // Pending row for a terminated service must not outlive its meta -
         // it would defer "provision_state_unknown" forever.
         $hashPending = $this->store->claimPasswordDispatch(41, 'uuid-41');
         $this->assertNotSame('', $hashPending);

@@ -31,7 +31,7 @@ final class PasswordGeneratorTest extends TestCase
     public function test_generate_never_starts_with_a_symbol(): void
     {
         // A leading YAML indicator character breaks cloudbase-init's
-        // user-data parse (ScannerError) — the first character must be
+        // user-data parse (ScannerError) - the first character must be
         // alphanumeric, across many random draws.
         for ($i = 0; $i < 500; $i++) {
             $password = PasswordGenerator::generate();

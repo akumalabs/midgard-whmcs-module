@@ -38,7 +38,7 @@ class ClientAreaIdentityContractTest extends TestCase
         $stub->setAccessible(true);
 
         // Intercept the private request() by overriding the outer public wrapper
-        // is not possible without a seam — instead assert via the real URL builder:
+        // is not possible without a seam - instead assert via the real URL builder:
         // call request() with a stubbed curl is out of scope; here we assert the
         // path CONSTRUCTION by reading the method source (deterministic contract).
         $method_ref = $ref->getMethod($method);
@@ -85,7 +85,7 @@ class ClientAreaIdentityContractTest extends TestCase
     public function testGetServerPasswordThrowsOnMissingPassword(): void
     {
         // The real 404 path: controller returns 404 → request() throws
-        // MidgardApiException — assert the wrapper lets it bubble (no catch).
+        // MidgardApiException - assert the wrapper lets it bubble (no catch).
         $ref = new ReflectionClass(\MidgardWhmcs\ApiClient::class);
         $source = $this->methodSource($ref, 'getServerPassword');
         $this->assertStringNotContainsString('try {', $source, '404 must bubble as MidgardApiException');
@@ -144,7 +144,7 @@ class ClientAreaIdentityContractTest extends TestCase
         $this->assertLessThan($positions['Password'], $positions['User']);
 
         // Odd/even DOM parity: left-column labels sit at even indexes, right at odd.
-        // (Verified implicitly by the source order above — CSS grid auto-flows
+        // (Verified implicitly by the source order above - CSS grid auto-flows
         // row-wise: 1st=kiri, 2nd=kanan.)
     }
 }
