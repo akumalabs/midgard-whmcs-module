@@ -13,8 +13,8 @@
             --mg-text: #18181b;
             --mg-muted: #71717a;
             --mg-faint: #a1a1aa;
-            --mg-indigo: #6366f1;
-            --mg-indigo-soft: #4f46e5;
+            --mg-indigo: #0057b8;
+            --mg-indigo-soft: #004899;
             --mg-success: #16a34a;
             --mg-danger: #dc2626;
             --mg-danger-hover: #ef4444;
@@ -99,7 +99,7 @@
 
         .midgard-ca-banner { border-radius: 8px; display: none; font-size: 13px; margin-top: 14px; padding: 10px 12px; }
         .midgard-ca-banner.mg-error { background: rgba(220, 38, 38, 0.06); border: 1px solid rgba(220, 38, 38, 0.25); color: var(--mg-danger); }
-        .midgard-ca-banner.mg-info { background: rgba(99, 102, 241, 0.06); border: 1px solid rgba(99, 102, 241, 0.3); color: var(--mg-indigo-soft); }
+        .midgard-ca-banner.mg-info { background: rgba(0, 87, 184, 0.06); border: 1px solid rgba(0, 87, 184, 0.3); color: var(--mg-indigo-soft); }
         .midgard-ca-banner.mg-show { display: block; }
 
         /* ── Server Overview header ─────────────────────────────────── */
@@ -189,8 +189,8 @@
         .mg-btn { border: 1px solid var(--mg-border-strong); border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; padding: 9px 16px; }
         .mg-btn-ghost { background: #ffffff; color: var(--mg-muted); }
         .mg-btn-ghost:hover:not(:disabled) { color: var(--mg-text); }
-        .mg-btn-primary { background: #4f46e5; border-color: #4f46e5; color: #ffffff; }
-        .mg-btn-primary:hover:not(:disabled) { background: #4338ca; border-color: #4338ca; }
+        .mg-btn-primary { background: #0057b8; border-color: #0057b8; color: #ffffff; }
+        .mg-btn-primary:hover:not(:disabled) { background: #1673da; border-color: #1673da; }
         .mg-btn-danger { background: var(--mg-danger); border-color: var(--mg-danger); color: #ffffff; }
         .mg-btn-danger:hover:not(:disabled) { background: var(--mg-danger-hover); }
         .mg-btn:disabled { cursor: not-allowed; opacity: 0.5; }
@@ -200,8 +200,8 @@
         /* ── Rebuild live progress (swaps with the specs grid) ──────── */
         .mg-rebuild-live { margin-top: 30px; }
         .mg-rebuild-live-msg { color: var(--mg-text); font-size: 14px; font-weight: 600; }
-        .mg-rebuild-live-track { background: rgba(99, 102, 241, 0.12); border-radius: 999px; height: 8px; margin-top: 12px; overflow: hidden; }
-        .mg-rebuild-live-fill { animation: mg-indeterminate 1.4s ease-in-out infinite; background: linear-gradient(90deg, rgba(99,102,241,0.55), var(--mg-indigo)); border-radius: 999px; height: 100%; width: 40%; }
+        .mg-rebuild-live-track { background: rgba(0, 87, 184, 0.12); border-radius: 999px; height: 8px; margin-top: 12px; overflow: hidden; }
+        .mg-rebuild-live-fill { animation: mg-indeterminate 1.4s ease-in-out infinite; background: linear-gradient(90deg, rgba(0, 87, 184, 0.55), var(--mg-indigo)); border-radius: 999px; height: 100%; width: 40%; }
         @keyframes mg-indeterminate { 0% { margin-left: -40%; } 100% { margin-left: 100%; } }
 
         @keyframes midgard-pulse-green { 0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.35); } 70% { box-shadow: 0 0 0 7px rgba(22, 163, 74, 0); } 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); } }
@@ -747,7 +747,7 @@
                         a.target = '_blank';
                         a.rel = 'noopener noreferrer';
                         a.textContent = 'klik di sini untuk buka console di panel';
-                        a.style.color = '#4f46e5';
+                        a.style.color = '#0057b8';
                         a.style.textDecoration = 'underline';
                         b.appendChild(a);
                     }
@@ -1024,9 +1024,17 @@
                 pwNew.focus();
             }
 
+            // Unconditional close, used by the success path. closePwReset() is
+            // guarded on pwBusy so the client cannot dismiss the modal mid-flight;
+            // that same guard would block the success handler, which runs while
+            // pwBusy is still true, leaving the modal stuck open after a reset.
+            function pwHideModal() {
+                pwBackdrop.className = 'mg-modal-backdrop';
+            }
+
             function closePwReset() {
                 if (pwBusy) { return; }
-                pwBackdrop.className = 'mg-modal-backdrop';
+                pwHideModal();
             }
 
             // Client-side rule mirrors the panel exactly (8-16, mixed case,
@@ -1077,7 +1085,7 @@
                     pwSubmit.textContent = 'Resetting…';
                     api('password', { new_password: next, confirm_password: again })
                         .then(function (data) {
-                            closePwReset();
+                            pwHideModal();
                             // Clear cached plaintext and reset the eye/copy toggle
                             // back to masked eye state so it never shows or copies
                             // the OLD password.

@@ -274,4 +274,46 @@ class ClientAreaPasswordResetContractTest extends TestCase
         $this->assertGreaterThan($eyePos, $resetPos, 'reset comes after the toggle');
         $this->assertLessThan($wrapEnd, $resetPos, 'reset lives inside the credential cluster');
     }
+
+    /**
+     * Regression: the modal stayed open after a successful reset.
+     *
+     * closePwReset() is guarded on pwBusy so the client cannot dismiss the modal
+     * mid-flight. The success handler runs while pwBusy is still true, so calling
+     * the guarded closer there was a no-op and the modal only closed on the next
+     * unrelated interaction. The success path must use the unguarded closer.
+     */
+    public function testSuccessPathClosesTheModalDespiteTheBusyGuard(): void
+    {
+        $tpl = $this->templateSource();
+
+        // The guard must still exist (a client must not cancel mid-flight).
+        $this->assertMatchesRegularExpression(
+            '/function closePwReset\(\) \{\s*\n\s*if \(pwBusy\) \{ return; \}/',
+            $tpl,
+            'closePwReset must keep the busy guard'
+        );
+
+        // An unguarded closer must exist for the success path.
+        $this->assertMatchesRegularExpression(
+            '/function pwHideModal\(\) \{\s*\n\s*pwBackdrop\.className = .mg-modal-backdrop.;/',
+            $tpl,
+            'an unguarded pwHideModal() must exist for the success path'
+        );
+
+        // And the success handler must actually call it, not the guarded one.
+        $successBlock = substr($tpl, (int) strpos($tpl, "api('password'"));
+        $successBlock = substr($successBlock, 0, (int) strpos($successBlock, '.catch('));
+
+        $this->assertStringContainsString(
+            'pwHideModal();',
+            $successBlock,
+            'the success path must close the modal unconditionally'
+        );
+        $this->assertStringNotContainsString(
+            'closePwReset();',
+            $successBlock,
+            'the success path must not use the busy-guarded closer'
+        );
+    }
 }
