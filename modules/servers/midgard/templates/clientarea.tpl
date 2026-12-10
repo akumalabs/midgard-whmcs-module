@@ -108,14 +108,14 @@
         /* ── Definition rows (2 kolom: kiri identitas, kanan resource) ── */
         .midgard-ca-rows { display: grid; column-gap: 32px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 30px; row-gap: 0; }
         .midgard-ca-row { align-items: baseline; display: flex; gap: 12px; padding: 7px 0; }
-        .mg-cred-wrap { align-self: center; display: inline-flex; margin-left: auto; position: relative; }
+        .mg-cred-wrap { align-items: center; align-self: center; display: inline-flex; gap: 8px; margin-left: auto; position: relative; }
         .mg-cred-btn { align-items: center; background: transparent; border: none; color: var(--mg-muted); cursor: pointer; display: inline-flex; height: 16px; justify-content: center; padding: 0; width: 16px; }
         .mg-cred-btn:hover { color: var(--mg-text); }
         .mg-cred-btn svg { height: 14px; width: 14px; }
-        /* Reset sits beside the eye/copy toggle inside .mg-cred-wrap, replacing
-           the old standalone copy button. */
-        .mg-cred-reset { align-self: center; background: transparent; border: 1px solid var(--mg-border-strong); border-radius: 6px; color: var(--mg-muted); cursor: pointer; font-size: 11.5px; font-weight: 600; padding: 3px 9px; }
-        .mg-cred-reset:hover:not(:disabled) { border-color: var(--mg-indigo); color: var(--mg-indigo); }
+        /* Hyperlink-style Reset? trigger beside the eye/copy toggle so it sits
+           flush on the same line as the password value without button height. */
+        .mg-cred-reset { align-items: center; background: transparent; border: none; color: var(--mg-indigo); cursor: pointer; display: inline-flex; font-size: 12.5px; font-weight: 500; line-height: 1; padding: 0; text-decoration: none; }
+        .mg-cred-reset:hover:not(:disabled) { text-decoration: underline; }
         .mg-cred-reset:disabled { cursor: not-allowed; opacity: 0.45; }
         .mg-pwreset-sub { color: var(--mg-muted); font-size: 13px; line-height: 1.5; margin: 0 0 16px; }
         .mg-pwreset-err { background: rgba(220, 38, 38, 0.06); border: 1px solid rgba(220, 38, 38, 0.3); border-radius: 8px; color: var(--mg-danger); font-size: 12.5px; line-height: 1.45; margin-top: 4px; padding: 9px 11px; }
@@ -320,7 +320,7 @@
                     <svg class="mg-icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                     <svg class="mg-icon-copy" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 </button>
-                <button type="button" class="mg-cred-reset" id="mg-pw-reset" title="Reset password" aria-label="Reset password">Reset</button>
+                <button type="button" class="mg-cred-reset" id="mg-pw-reset" title="Reset password" aria-label="Reset password">Reset?</button>
                 <span class="mg-copied" id="mg-copied">Copied</span>
             </span>
             {/if}
