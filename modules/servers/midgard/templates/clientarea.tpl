@@ -119,9 +119,6 @@
         .mg-cred-reset:disabled { cursor: not-allowed; opacity: 0.45; }
         .mg-pwreset-sub { color: var(--mg-muted); font-size: 13px; line-height: 1.5; margin: 0 0 16px; }
         .mg-pwreset-err { background: rgba(220, 38, 38, 0.06); border: 1px solid rgba(220, 38, 38, 0.3); border-radius: 8px; color: var(--mg-danger); font-size: 12.5px; line-height: 1.45; margin-top: 4px; padding: 9px 11px; }
-        /* Two separate, always-visible buttons: eye (reveal) + copy (clipboard).
-           Gap between them via wrap gap; the copied badge anchors to the wrap. */
-        .mg-cred-wrap { gap: 6px; }
         /* "Copied" confirmation sits BESIDE the button (Master: not the global toast) */
         .mg-copied { background: #18181b; border-radius: 6px; color: #fafafa; font-size: 11px; opacity: 0; padding: 4px 8px; pointer-events: none; position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); transition: opacity 0.15s ease; white-space: nowrap; }
         .mg-copied.mg-show { opacity: 1; }
