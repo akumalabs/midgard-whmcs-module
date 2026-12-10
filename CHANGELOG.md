@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-10 - client-area Reset Password
+
+Adds password reset to the WHMCS client area, using the same admin endpoint as
+the panel's Settings tab (`POST /api/v1/admin/servers/{id}/reset-password`) so
+the two surfaces cannot diverge.
+
+- New "Reset" control beside the password reveal/copy cluster, opening a modal
+  with New Password + Confirm Password and the panel's exact rule
+  (8-16 chars, uppercase, lowercase, number, symbol).
+- The panel chooses guest agent (immediate) or cloud-init (reboot required); the
+  success toast reflects the panel's own `reboot_required` instead of always
+  claiming the change is instant.
+- Panel refusals are surfaced verbatim: SSH keys assigned, suspended server.
+- The reveal row is cleared after a change so it never keeps showing the old
+  password.
+- Passwords are redacted from `logModuleCall`.
+
+Files: `lib/ApiClient.php` (`resetServerPassword`), `ajax.php` (`case
+'password'`), `templates/clientarea.tpl`. Test:
+`tests/Unit/ClientAreaPasswordResetContractTest.php` (11 contracts).
+
+
+
 ## Unreleased
 
 - **Feature: token-info capability discovery (reseller Fase B) — plain reseller tokens now just work.** `TestConnection` runs a connection bootstrap: `GET /api/v1/token-info` (a neutral endpoint any valid token can reach, shipped with panel `e0b36ae`) reports the token's `type`, `base_path` and `dormant` flag; the normalized answer is cached install-wide (`mod_midgard_install_settings`, key `connection_token_info`) and every `ApiClient` construction site (`midgard_client`, `SyncService`, `CallbackRegistrar`) resolves its base path through `TokenInfoStore::resolveBasePath()` — explicit `reseller|` prefix wins, then the cached discovery, then the legacy admin default. A fresh install without a cached answer behaves byte-for-byte as before; an older panel (no token-info endpoint) is swallowed and keeps legacy behaviour. Discovery runs BEFORE the connectivity probe — an unprefixed reseller token must already use the reseller surface when the probe fires, or it would 403 against /admin first. A DORMANT token caches the RESELLER path so later calls surface the actionable `403 dormant_token` instead of a generic admin-surface denial. +10 tests (116/116).
