@@ -438,6 +438,77 @@ try {
 
             midgard_ajax_respond(200, ['status' => 'ok', 'message' => 'Rebuild started.']);
 
+        case 'password':
+            // Guest OS password reset - the SAME admin endpoint the panel's
+            // Settings tab calls, so both surfaces cannot diverge.
+            //
+            // Two things the panel enforces server-side and the client area
+            // must NOT hide: a server with SSH keys assigned refuses a
+            // password reset (403), and the panel decides the mechanism
+            // (guest agent = immediate, cloud-init = needs a reboot). We
+            // relay the panel's own answer instead of assuming which one ran.
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                midgard_ajax_respond(405, ['status' => 'error', 'message' => 'Method not allowed.']);
+            }
+
+            $newPassword = (string) ($_POST['new_password'] ?? '');
+            if ($newPassword === '') {
+                midgard_ajax_respond(400, ['status' => 'error', 'message' => 'Enter a new password.']);
+            }
+            if (
+                strlen($newPassword) < 8 || strlen($newPassword) > 16
+                || ! preg_match('/[a-z]/', $newPassword)
+                || ! preg_match('/[A-Z]/', $newPassword)
+                || ! preg_match('/\d/', $newPassword)
+                || ! preg_match('/[^A-Za-z0-9]/', $newPassword)
+            ) {
+                midgard_ajax_respond(400, ['status' => 'error', 'message' => 'Password must be 8-16 chars with uppercase, lowercase, number, and symbol.']);
+            }
+
+            $confirmPassword = (string) ($_POST['confirm_password'] ?? '');
+            if ($confirmPassword !== $newPassword) {
+                midgard_ajax_respond(400, ['status' => 'error', 'message' => 'Passwords do not match.']);
+            }
+
+            try {
+                $result = $client->resetServerPassword($serverId, $newPassword);
+            } catch (\MidgardWhmcs\MidgardApiException $e) {
+                // Surface the panel's reason (SSH keys assigned, suspended,
+                // validation) instead of a generic failure - the client needs
+                // to know whether to retry or contact support.
+                midgard_ajax_respond(422, ['status' => 'error', 'message' => $e->getMessage()]);
+            }
+
+            $method = (string) ($result['method'] ?? '');
+            $rebootRequired = (bool) ($result['reboot_required'] ?? false);
+
+            // The panel stores the new password natively, so the reveal row
+            // must stop showing the old one. Clear the cached reveal so the
+            // next eye-click re-fetches from the panel.
+            try {
+                \MidgardWhmcs\SyncService::syncFromPanel($params, $store, false);
+            } catch (\Throwable $ignored) {
+                // cosmetic: the password already changed on the panel
+            }
+
+            logModuleCall('midgard', 'clientarea.ajax.password', [
+                'serviceid' => $serviceId,
+            ], [
+                'method' => $method,
+                'reboot_required' => $rebootRequired,
+            ], null, ['new_password', 'confirm_password']);
+
+            midgard_ajax_respond(200, [
+                'status' => 'ok',
+                'message' => $rebootRequired
+                    ? 'Password updated. Reboot the server to apply it.'
+                    : 'Password updated.',
+                'data' => [
+                    'method' => $method,
+                    'reboot_required' => $rebootRequired,
+                ],
+            ]);
+
         case 'sso':
             // Console via the panel: issue a short-lived SSO ticket bound to
             // the mapped panel user + server uuid; the button opens

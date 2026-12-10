@@ -112,6 +112,14 @@
         .mg-cred-btn { align-items: center; background: transparent; border: none; color: var(--mg-muted); cursor: pointer; display: inline-flex; height: 16px; justify-content: center; padding: 0; width: 16px; }
         .mg-cred-btn:hover { color: var(--mg-text); }
         .mg-cred-btn svg { height: 14px; width: 14px; }
+        /* Reset sits after the eye/copy cluster and is deliberately text, not
+           another icon: it is a destructive-ish action and must not be
+           mistakable for the reveal/copy pair. */
+        .mg-cred-reset { align-self: center; background: transparent; border: 1px solid var(--mg-border-strong); border-radius: 6px; color: var(--mg-muted); cursor: pointer; font-size: 11.5px; font-weight: 600; margin-left: 8px; padding: 3px 9px; }
+        .mg-cred-reset:hover:not(:disabled) { border-color: var(--mg-indigo); color: var(--mg-indigo); }
+        .mg-cred-reset:disabled { cursor: not-allowed; opacity: 0.45; }
+        .mg-pwreset-sub { color: var(--mg-muted); font-size: 13px; line-height: 1.5; margin: 0 0 16px; }
+        .mg-pwreset-err { background: rgba(220, 38, 38, 0.06); border: 1px solid rgba(220, 38, 38, 0.3); border-radius: 8px; color: var(--mg-danger); font-size: 12.5px; line-height: 1.45; margin-top: 4px; padding: 9px 11px; }
         /* Two separate, always-visible buttons: eye (reveal) + copy (clipboard).
            Gap between them via wrap gap; the copied badge anchors to the wrap. */
         .mg-cred-wrap { gap: 6px; }
@@ -317,6 +325,7 @@
                 </button>
                 <span class="mg-copied" id="mg-copied">Copied</span>
             </span>
+            <button type="button" class="mg-cred-reset" id="mg-pw-reset" title="Reset password" aria-label="Reset password">Reset</button>
             {/if}
         </div>
     </div>
@@ -369,6 +378,38 @@
                         <button type="button" class="mg-btn mg-btn-ghost" id="mg-rebuild-cancel">Cancel</button>
                         <button type="button" class="mg-btn mg-btn-danger" id="mg-rebuild-confirm" disabled>Rebuild</button>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {* ── Reset password modal (guest OS password; same panel endpoint as the
+         Settings tab, so both surfaces behave identically) *}
+    <div class="mg-modal-backdrop" id="mg-pwreset-backdrop" aria-hidden="true">
+        <div class="mg-modal" role="dialog" aria-modal="true" aria-labelledby="mg-pwreset-title">
+            <div class="mg-modal-head">
+                <h4 class="mg-modal-title" id="mg-pwreset-title">Reset Password</h4>
+                <button type="button" class="mg-modal-x" id="mg-pwreset-x" aria-label="Close">&times;</button>
+            </div>
+            <div class="mg-modal-body">
+                <p class="mg-pwreset-sub">Set a new server password. Changes take effect immediately.</p>
+
+                <div class="mg-field">
+                    <label for="mg-pwreset-new">New Password</label>
+                    <input type="password" id="mg-pwreset-new" autocomplete="new-password" placeholder="Enter new password" />
+                    <div class="mg-hint">Min 8 chars with uppercase, lowercase, number, and symbol.</div>
+                </div>
+
+                <div class="mg-field">
+                    <label for="mg-pwreset-confirm">Confirm Password</label>
+                    <input type="password" id="mg-pwreset-confirm" autocomplete="new-password" placeholder="Repeat new password" />
+                </div>
+
+                <div class="mg-pwreset-err" id="mg-pwreset-err" style="display: none;"></div>
+
+                <div class="mg-modal-foot">
+                    <button type="button" class="mg-btn mg-btn-ghost" id="mg-pwreset-cancel">Cancel</button>
+                    <button type="button" class="mg-btn mg-btn-primary" id="mg-pwreset-submit">Reset Password</button>
                 </div>
             </div>
         </div>
@@ -967,6 +1008,113 @@
                             renameBusy = false;
                             renameSave.textContent = 'Save';
                             renameRefreshSave();
+                        });
+                });
+            }
+
+            /* ── Reset password modal (guest OS password) ─────────────── */
+            // Mirrors the panel Settings tab: the panel decides whether the
+            // change is immediate (guest agent) or needs a reboot (cloud-init),
+            // and we relay that answer instead of promising "immediately".
+            var pwBackdrop = $('mg-pwreset-backdrop');
+            var pwNew = $('mg-pwreset-new');
+            var pwConfirm = $('mg-pwreset-confirm');
+            var pwSubmit = $('mg-pwreset-submit');
+            var pwErr = $('mg-pwreset-err');
+            var pwBusy = false;
+
+            function pwShowError(msg) {
+                if (!pwErr) { return; }
+                pwErr.textContent = msg;
+                pwErr.style.display = msg ? '' : 'none';
+            }
+
+            function openPwReset() {
+                if (pwBusy) { return; }
+                pwNew.value = '';
+                pwConfirm.value = '';
+                pwShowError('');
+                pwBackdrop.className = 'mg-modal-backdrop mg-open';
+                pwNew.focus();
+            }
+
+            function closePwReset() {
+                if (pwBusy) { return; }
+                pwBackdrop.className = 'mg-modal-backdrop';
+            }
+
+            // Client-side rule mirrors the panel exactly (8-16, mixed case,
+            // digit, symbol). The server re-validates; this only saves a trip.
+            function pwRuleOk(v) {
+                return v.length >= 8 && v.length <= 16
+                    && /[a-z]/.test(v) && /[A-Z]/.test(v)
+                    && /\d/.test(v) && /[^A-Za-z0-9]/.test(v);
+            }
+
+            if ($('mg-pw-reset')) { $('mg-pw-reset').addEventListener('click', openPwReset); }
+            if ($('mg-pwreset-x')) { $('mg-pwreset-x').addEventListener('click', closePwReset); }
+            if ($('mg-pwreset-cancel')) { $('mg-pwreset-cancel').addEventListener('click', closePwReset); }
+            if (pwBackdrop) {
+                pwBackdrop.addEventListener('click', function (e) {
+                    if (e.target === pwBackdrop) { closePwReset(); }
+                });
+            }
+            if (pwNew) {
+                pwNew.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' && !pwSubmit.disabled) { pwSubmit.click(); }
+                    if (e.key === 'Escape') { closePwReset(); }
+                });
+                pwConfirm.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' && !pwSubmit.disabled) { pwSubmit.click(); }
+                    if (e.key === 'Escape') { closePwReset(); }
+                });
+            }
+
+            if (pwSubmit) {
+                pwSubmit.addEventListener('click', function () {
+                    if (pwBusy) { return; }
+                    var next = pwNew.value;
+                    var again = pwConfirm.value;
+
+                    pwShowError('');
+                    if (!pwRuleOk(next)) {
+                        pwShowError('Password must be 8-16 chars with uppercase, lowercase, number, and symbol.');
+                        return;
+                    }
+                    if (next !== again) {
+                        pwShowError('Passwords do not match.');
+                        return;
+                    }
+
+                    pwBusy = true;
+                    pwSubmit.disabled = true;
+                    pwSubmit.textContent = 'Resetting…';
+                    api('password', { new_password: next, confirm_password: again })
+                        .then(function (data) {
+                            closePwReset();
+                            // The reveal row would otherwise keep showing the
+                            // OLD password until the next page load.
+                            var pwValue = $('mg-password-value');
+                            if (pwValue) {
+                                pwValue.textContent = '••••••••';
+                                pwValue.setAttribute('data-masked', '1');
+                                var eye = $('mg-pw-eye');
+                                if (eye) { eye.setAttribute('aria-pressed', 'false'); }
+                            }
+                            toast((data && data.reboot_required)
+                                ? 'Password updated. Reboot the server to apply it.'
+                                : 'Password updated.');
+                        })
+                        .catch(function (err) {
+                            // Keep the modal open so the client can correct the
+                            // input; show the panel's own reason (e.g. SSH keys
+                            // assigned, suspended server).
+                            pwShowError((err && err.message) ? err.message : 'Password reset failed.');
+                        })
+                        .then(function () {
+                            pwBusy = false;
+                            pwSubmit.disabled = false;
+                            pwSubmit.textContent = 'Reset Password';
                         });
                 });
             }

@@ -308,6 +308,24 @@ final class ApiClient
     }
 
     /**
+     * Reset the guest OS password (admin endpoint) - the same call the panel's
+     * Settings tab makes, so the client area and the panel never diverge.
+     *
+     * The panel picks the mechanism: guest agent when it answers (immediate,
+     * no reboot), cloud-init otherwise (applied on next boot). The response
+     * carries `method` (guest_agent|cloud_init) and `reboot_required`, which
+     * the client area surfaces verbatim rather than guessing.
+     *
+     * @return array<string, mixed>
+     */
+    public function resetServerPassword(int $serverId, string $password): array
+    {
+        return $this->post($this->basePath . '/servers/' . $serverId . '/reset-password', [
+            'password' => $password,
+        ]);
+    }
+
+    /**
      * Issue a console (noVNC) session token (admin endpoint). Returns
      * {type, url: wss://<panel>/vnc?token=…, token, password} - the token
      * lives ~60s server-side; the URL is a websocket on the PANEL host.
