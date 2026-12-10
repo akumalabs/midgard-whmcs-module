@@ -105,7 +105,7 @@
         /* ── Server Overview header ─────────────────────────────────── */
         .midgard-ca-overview { align-items: center; border-bottom: 1px solid var(--mg-border); display: flex; gap: 12px; justify-content: space-between; margin-bottom: 20px; padding-bottom: 14px; }
         .midgard-ca-overview-title { color: var(--mg-text); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
-        /* ── Definition rows (2 kolom: kiri identitas, kanan resource) ── */
+        /* ── Definition rows (two columns: identity left, resources right) ── */
         .midgard-ca-rows { display: grid; column-gap: 32px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 30px; row-gap: 0; }
         .midgard-ca-row { align-items: baseline; display: flex; gap: 12px; padding: 7px 0; }
         .mg-cred-wrap { align-items: center; align-self: center; display: inline-flex; gap: 8px; margin-left: auto; position: relative; }
@@ -258,10 +258,10 @@
     <div class="midgard-ca-banner" id="mg-banner" role="status"></div>
 
     {* ── Definition rows ─────────────────────────────────────────────── *
-     * Grid 2 kolom, auto-placement mengisi baris-per-baris. Urutan DOM
-     * di-buat sehingga hasil visualnya:
-     *   kolom kiri: VMID, Hostname, CPU, RAM, Disk
-     *   kolom kanan: OS, Location, Bandwidth, IPv4, IPv6
+     * Two-column grid; auto-placement fills row by row, so the DOM order
+     * below produces this visual layout:
+     *   left column:  VMID, Hostname, CPU, RAM, Disk
+     *   right column: Location, Bandwidth, IPv4, IPv6, User, OS, Password
      *}
     <div class="midgard-ca-rows" id="mg-specs">
         <div class="midgard-ca-row">
@@ -741,12 +741,12 @@
                     var b = $('mg-banner');
                     if (b) {
                         b.className = 'midgard-ca-banner mg-show mg-info';
-                        b.textContent = 'Popup diblokir browser — ';
+                        b.textContent = 'Popup blocked by your browser. ';
                         var a = document.createElement('a');
                         a.href = url;
                         a.target = '_blank';
                         a.rel = 'noopener noreferrer';
-                        a.textContent = 'klik di sini untuk buka console di panel';
+                        a.textContent = 'Open the console in the panel';
                         a.style.color = '#0057b8';
                         a.style.textDecoration = 'underline';
                         b.appendChild(a);

@@ -316,4 +316,47 @@ class ClientAreaPasswordResetContractTest extends TestCase
             'the success path must not use the busy-guarded closer'
         );
     }
+
+    /**
+     * The client area is a global product, not an Indonesian one. A stray
+     * Indonesian string (banner, toast, hint, comment) is a user-visible defect
+     * for every non-Indonesian customer, and it slipped through once already.
+     */
+    public function testTemplateContainsNoIndonesianText(): void
+    {
+        $tpl = $this->templateSource();
+
+        // Words with no English meaning. "panel" and "browser" are English and
+        // deliberately absent from this list.
+        $indonesian = [
+            'klik', 'silakan', 'mohon', 'harap', 'gagal', 'berhasil', 'belum',
+            'sudah', 'tidak', 'bisa', 'harus', 'hanya', 'juga', 'atau', 'untuk',
+            'dengan', 'dari', 'yang', 'tersebut', 'sedang', 'dimuat', 'diproses',
+            'digunakan', 'dibuka', 'ditutup', 'dihapus', 'dibuat', 'diubah',
+            'simpan', 'batal', 'tutup', 'kirim', 'masukkan', 'pilih', 'tunggu',
+            'salah', 'kosong', 'wajib', 'diblokir', 'halaman', 'tombol', 'pesan',
+            'kepada', 'sebagai', 'setelah', 'sebelum', 'karena', 'tetapi',
+            'namun', 'jika', 'kalau', 'apabila', 'sedangkan', 'maupun', 'serta',
+            'oleh', 'secara', 'terhadap', 'melalui', 'antara', 'tanpa', 'hingga',
+            'sampai', 'selama', 'sesuai', 'terkait', 'berikut', 'demikian',
+            'kolom', 'baris', 'urutan', 'mengisi',
+        ];
+
+        $found = [];
+        foreach (explode("\n", $tpl) as $i => $line) {
+            foreach ($indonesian as $word) {
+                if (preg_match('/\b' . preg_quote($word, '/') . '\b/i', $line)) {
+                    $found[] = ($i + 1) . ': [' . $word . '] ' . trim(substr($line, 0, 100));
+                    break;
+                }
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $found,
+            "Indonesian text found in clientarea.tpl (client area must be English only):\n"
+            . implode("\n", $found)
+        );
+    }
 }
