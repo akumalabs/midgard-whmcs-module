@@ -112,10 +112,9 @@
         .mg-cred-btn { align-items: center; background: transparent; border: none; color: var(--mg-muted); cursor: pointer; display: inline-flex; height: 16px; justify-content: center; padding: 0; width: 16px; }
         .mg-cred-btn:hover { color: var(--mg-text); }
         .mg-cred-btn svg { height: 14px; width: 14px; }
-        /* Reset sits after the eye/copy cluster and is deliberately text, not
-           another icon: it is a destructive-ish action and must not be
-           mistakable for the reveal/copy pair. */
-        .mg-cred-reset { align-self: center; background: transparent; border: 1px solid var(--mg-border-strong); border-radius: 6px; color: var(--mg-muted); cursor: pointer; font-size: 11.5px; font-weight: 600; margin-left: 8px; padding: 3px 9px; }
+        /* Reset sits beside the eye/copy toggle inside .mg-cred-wrap, replacing
+           the old standalone copy button. */
+        .mg-cred-reset { align-self: center; background: transparent; border: 1px solid var(--mg-border-strong); border-radius: 6px; color: var(--mg-muted); cursor: pointer; font-size: 11.5px; font-weight: 600; padding: 3px 9px; }
         .mg-cred-reset:hover:not(:disabled) { border-color: var(--mg-indigo); color: var(--mg-indigo); }
         .mg-cred-reset:disabled { cursor: not-allowed; opacity: 0.45; }
         .mg-pwreset-sub { color: var(--mg-muted); font-size: 13px; line-height: 1.5; margin: 0 0 16px; }
@@ -319,13 +318,11 @@
             <span class="mg-cred-wrap">
                 <button type="button" class="mg-cred-btn" id="mg-pw-eye" title="Show password" aria-label="Show password" aria-pressed="false">
                     <svg class="mg-icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="mg-icon-copy" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 </button>
-                <button type="button" class="mg-cred-btn" id="mg-pw-copy" title="Copy password" aria-label="Copy password">
-                    <svg class="mg-icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                </button>
+                <button type="button" class="mg-cred-reset" id="mg-pw-reset" title="Reset password" aria-label="Reset password">Reset</button>
                 <span class="mg-copied" id="mg-copied">Copied</span>
             </span>
-            <button type="button" class="mg-cred-reset" id="mg-pw-reset" title="Reset password" aria-label="Reset password">Reset</button>
             {/if}
         </div>
     </div>
@@ -829,30 +826,37 @@
                 }, 4000);
             }
 
-            /* ── Password eye + copy buttons (on-demand fetch) ─────────── */
+            /* ── Password eye -> copy toggle (on-demand fetch) ────────── */
             var pwRevealed = false;
             var pwValue = '';
             var pwCopyTimer = null;
             var eyeBtn = $('mg-pw-eye');
-            var copyBtn = $('mg-pw-copy');
+            var eyeIcon = eyeBtn ? eyeBtn.querySelector('.mg-icon-eye') : null;
+            var copyIcon = eyeBtn ? eyeBtn.querySelector('.mg-icon-copy') : null;
             var pwCell = $('mg-password-value');
 
             function pwShow() {
                 pwCell.textContent = pwValue;
                 pwCell.removeAttribute('data-masked');
                 eyeBtn.setAttribute('aria-pressed', 'true');
-                eyeBtn.title = 'Hide password';
+                eyeBtn.title = 'Copy password';
+                eyeBtn.setAttribute('aria-label', 'Copy password');
+                if (eyeIcon) { eyeIcon.style.display = 'none'; }
+                if (copyIcon) { copyIcon.style.display = ''; }
             }
             function pwHide() {
                 pwCell.textContent = '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022';
                 pwCell.setAttribute('data-masked', '1');
                 eyeBtn.setAttribute('aria-pressed', 'false');
                 eyeBtn.title = 'Show password';
+                eyeBtn.setAttribute('aria-label', 'Show password');
+                if (eyeIcon) { eyeIcon.style.display = ''; }
+                if (copyIcon) { copyIcon.style.display = 'none'; }
             }
             function pwCopy(value) {
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(value).then(function () {
-                        // Confirmation lives BESIDE the copy button, not the global toast.
+                        // Confirmation lives BESIDE the button, not the global toast.
                         var badge = $('mg-copied');
                         if (badge) {
                             badge.className = 'mg-copied mg-show';
@@ -873,8 +877,7 @@
                 if (pwValue !== '') {
                     return Promise.resolve(pwValue);
                 }
-                var btn = pwRevealed ? copyBtn : eyeBtn;
-                btn.disabled = true;
+                eyeBtn.disabled = true;
                 return api('credentials', {})
                     .then(function (data) {
                         pwValue = String(data.password || '');
@@ -885,7 +888,7 @@
                         return '';
                     })
                     .then(function (value) {
-                        btn.disabled = false;
+                        eyeBtn.disabled = false;
                         return value;
                     });
             }
@@ -893,27 +896,13 @@
             if (eyeBtn) {
                 eyeBtn.addEventListener('click', function () {
                     if (pwRevealed) {
-                        pwRevealed = false;
-                        pwHide();
+                        pwCopy(pwValue);
                         return;
                     }
                     ensurePassword().then(function (value) {
                         if (value === '') { return; }
                         pwRevealed = true;
                         pwShow();
-                    });
-                });
-            }
-
-            if (copyBtn) {
-                copyBtn.addEventListener('click', function () {
-                    if (pwValue !== '') {
-                        pwCopy(pwValue);
-                        return;
-                    }
-                    ensurePassword().then(function (value) {
-                        if (value === '') { return; }
-                        pwCopy(value);
                     });
                 });
             }
@@ -1092,15 +1081,12 @@
                     api('password', { new_password: next, confirm_password: again })
                         .then(function (data) {
                             closePwReset();
-                            // The reveal row would otherwise keep showing the
-                            // OLD password until the next page load.
-                            var pwValue = $('mg-password-value');
-                            if (pwValue) {
-                                pwValue.textContent = '••••••••';
-                                pwValue.setAttribute('data-masked', '1');
-                                var eye = $('mg-pw-eye');
-                                if (eye) { eye.setAttribute('aria-pressed', 'false'); }
-                            }
+                            // Clear cached plaintext and reset the eye/copy toggle
+                            // back to masked eye state so it never shows or copies
+                            // the OLD password.
+                            pwRevealed = false;
+                            pwValue = '';
+                            if (eyeBtn && pwCell) { pwHide(); }
                             toast((data && data.reboot_required)
                                 ? 'Password updated. Reboot the server to apply it.'
                                 : 'Password updated.');

@@ -198,10 +198,80 @@ class ClientAreaPasswordResetContractTest extends TestCase
     {
         $tpl = $this->templateSource();
 
+        // Reset must clear the cached plaintext, not just re-mask the cell:
+        // otherwise the copy action would hand the client the OLD password.
         $this->assertStringContainsString(
-            "var pwValue = \$('mg-password-value');",
+            'pwRevealed = false;',
             $tpl,
-            'the reveal row must be reset after a successful change'
+            'reveal state must be cleared after a successful change'
         );
+        $this->assertMatchesRegularExpression(
+            "/pwValue = '';\s*\n\s*if \(eyeBtn && pwCell\) \{ pwHide\(\); \}/",
+            $tpl,
+            'the cached plaintext must be dropped and the toggle returned to the masked eye state'
+        );
+    }
+
+    /**
+     * Master's layout: ONE toggle button. Masked -> eye (click reveals),
+     * revealed -> copy icon (click copies). The old standalone copy button is
+     * gone, so there must be no second button in the credential cluster.
+     */
+    public function testPasswordToggleSwapsIconAndAction(): void
+    {
+        $tpl = $this->templateSource();
+
+        $this->assertStringNotContainsString(
+            'id="mg-pw-copy"',
+            $tpl,
+            'the standalone copy button was replaced by the eye->copy toggle'
+        );
+
+        // Both icons must live inside the single toggle button.
+        $eyeBtnPos = strpos($tpl, 'id="mg-pw-eye"');
+        $this->assertNotFalse($eyeBtnPos, 'eye button missing');
+        $btnEnd = strpos($tpl, '</button>', $eyeBtnPos);
+        $btn = substr($tpl, $eyeBtnPos, $btnEnd - $eyeBtnPos);
+        $this->assertStringContainsString('mg-icon-eye', $btn, 'eye icon must be inside the toggle');
+        $this->assertStringContainsString('mg-icon-copy', $btn, 'copy icon must be inside the toggle');
+
+        // Masked state: eye shown, copy hidden. Revealed: the reverse.
+        $this->assertMatchesRegularExpression(
+            "/function pwShow\(\)[\s\S]{0,600}?eyeIcon\.style\.display = 'none';[\s\S]{0,200}?copyIcon\.style\.display = '';/",
+            $tpl,
+            'revealed state must hide the eye and show the copy icon'
+        );
+        $this->assertMatchesRegularExpression(
+            "/function pwHide\(\)[\s\S]{0,600}?eyeIcon\.style\.display = '';[\s\S]{0,200}?copyIcon\.style\.display = 'none';/",
+            $tpl,
+            'masked state must show the eye and hide the copy icon'
+        );
+    }
+
+    /** Clicking the toggle while revealed copies instead of re-hiding. */
+    public function testToggleCopiesWhenRevealed(): void
+    {
+        $tpl = $this->templateSource();
+
+        $this->assertMatchesRegularExpression(
+            "/if \(pwRevealed\) \{\s*\n\s*pwCopy\(pwValue\);\s*\n\s*return;/",
+            $tpl,
+            'a click while revealed must copy the password'
+        );
+    }
+
+    /** Reset must sit inside the same credential cluster, after the toggle. */
+    public function testResetSitsBesideTheToggle(): void
+    {
+        $tpl = $this->templateSource();
+
+        $eyePos = strpos($tpl, 'id="mg-pw-eye"');
+        $resetPos = strpos($tpl, 'id="mg-pw-reset"');
+        $wrapEnd = strpos($tpl, '</span>', $eyePos);
+
+        $this->assertNotFalse($resetPos, 'reset control missing');
+        $this->assertNotFalse($wrapEnd, 'credential wrap must close');
+        $this->assertGreaterThan($eyePos, $resetPos, 'reset comes after the toggle');
+        $this->assertLessThan($wrapEnd, $resetPos, 'reset lives inside the credential cluster');
     }
 }
