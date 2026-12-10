@@ -296,7 +296,7 @@ class ClientAreaPasswordResetContractTest extends TestCase
 
         // An unguarded closer must exist for the success path.
         $this->assertMatchesRegularExpression(
-            '/function pwHideModal\(\) \{\s*\n\s*pwBackdrop\.className = .mg-modal-backdrop.;/',
+            '/function pwHideModal\(\) \{[\s\S]{0,200}?pwBackdrop\.className = .mg-modal-backdrop.;/',
             $tpl,
             'an unguarded pwHideModal() must exist for the success path'
         );
@@ -358,5 +358,115 @@ class ClientAreaPasswordResetContractTest extends TestCase
             "Indonesian text found in clientarea.tpl (client area must be English only):\n"
             . implode("\n", $found)
         );
+    }
+
+    /**
+     * While a reset is in flight the close controls must be DISABLED, not merely
+     * inert. A Cancel button that looks normal but silently does nothing (the
+     * old behaviour, from closePwReset's pwBusy guard) reads as a broken panel.
+     */
+    public function testCloseControlsAreDisabledWhileInFlight(): void
+    {
+        $tpl = $this->templateSource();
+
+        // A single place must own the busy state and touch every control.
+        $this->assertMatchesRegularExpression(
+            '/function pwSetBusy\(busy\) \{\s*\n\s*pwBusy = busy;/',
+            $tpl,
+            'pwSetBusy must own the busy flag'
+        );
+
+        $setBusy = substr($tpl, (int) strpos($tpl, 'function pwSetBusy'));
+        $setBusy = substr($setBusy, 0, (int) strpos($setBusy, "\n            }\n"));
+
+        foreach (['pwCancel', 'pwX', 'pwNew', 'pwConfirm', 'pwSubmit'] as $control) {
+            $this->assertStringContainsString(
+                'if (' . $control . ') { ' . $control . '.disabled = busy; }',
+                $setBusy,
+                $control . ' must be disabled while the request is in flight'
+            );
+        }
+
+        // The submit path must go through it rather than poking pwBusy directly.
+        $submitBlock = substr($tpl, (int) strpos($tpl, "if (pwSubmit) {"));
+        $this->assertStringContainsString('pwSetBusy(true);', $submitBlock, 'submit must set the busy state');
+        $this->assertStringNotContainsString(
+            "pwBusy = true;",
+            $submitBlock,
+            'the submit path must not set pwBusy directly and skip the controls'
+        );
+    }
+
+    /** Escape / backdrop / X / Cancel must all respect the busy guard. */
+    public function testDismissPathsAreGuardedWhileInFlight(): void
+    {
+        $tpl = $this->templateSource();
+
+        $this->assertMatchesRegularExpression(
+            '/function closePwReset\(\) \{\s*\n\s*if \(pwBusy\) \{ return; \}/',
+            $tpl,
+            'closePwReset must keep the busy guard for user-initiated dismissal'
+        );
+
+        // All four user-initiated paths route through closePwReset.
+        $this->assertStringContainsString("pwX.addEventListener('click', closePwReset)", $tpl, 'X must be guarded');
+        $this->assertStringContainsString("pwCancel.addEventListener('click', closePwReset)", $tpl, 'Cancel must be guarded');
+        $this->assertStringContainsString("if (e.key === 'Escape') { closePwReset(); }", $tpl, 'Escape must be guarded');
+        $this->assertStringContainsString('if (e.target === pwBackdrop) { closePwReset(); }', $tpl, 'backdrop must be guarded');
+    }
+
+    /**
+     * A dropped connection leaves fetch pending forever. Without a watchdog the
+     * controls stay disabled with no way out, which is the exact trap that
+     * disabling them would otherwise create.
+     */
+    public function testWatchdogFreesTheModalIfTheRequestNeverSettles(): void
+    {
+        $tpl = $this->templateSource();
+
+        $this->assertMatchesRegularExpression(
+            '/var PW_WATCHDOG_MS = \d+;/',
+            $tpl,
+            'the watchdog interval must be named and explicit'
+        );
+
+        // It must sit above the backend's own ceiling (30s cURL timeout).
+        preg_match('/var PW_WATCHDOG_MS = (\d+);/', $tpl, $m);
+        $this->assertGreaterThan(
+            30000,
+            (int) ($m[1] ?? 0),
+            'the watchdog must outlast the backend timeout so a real answer wins'
+        );
+
+        // On fire it must re-enable the controls and say the outcome is unknown.
+        $watchdog = substr($tpl, (int) strpos($tpl, 'pwWatchdog = setTimeout'));
+        $watchdog = substr($watchdog, 0, 900);
+
+        $this->assertStringContainsString('pwSetBusy(false);', $watchdog, 'the watchdog must re-enable the controls');
+        $this->assertStringContainsString('timed out', $watchdog, 'the watchdog must tell the client it timed out');
+        $this->assertStringContainsString(
+            'may already have changed',
+            $watchdog,
+            'the watchdog must not claim the reset failed - the outcome is unknown'
+        );
+
+        // Every exit path must clear it, or a stale timer fires into a closed modal.
+        $this->assertMatchesRegularExpression(
+            '/function pwHideModal\(\) \{[\s\S]{0,200}?pwClearWatchdog\(\);/',
+            $tpl,
+            'closing the modal must clear the watchdog'
+        );
+    }
+
+    /** A late settlement must not resurrect controls on a modal already closed. */
+    public function testLateSettlementIsHarmless(): void
+    {
+        $tpl = $this->templateSource();
+
+        $tail = substr($tpl, (int) strpos($tpl, "api('password'"));
+        $tail = substr($tail, (int) strpos($tail, '.catch('));
+
+        $this->assertStringContainsString('pwClearWatchdog();', $tail, 'the trailing handler must clear the watchdog');
+        $this->assertStringContainsString('pwSetBusy(false);', $tail, 'the trailing handler must release the controls');
     }
 }

@@ -167,7 +167,10 @@
         .mg-modal-head { align-items: center; border-bottom: 1px solid var(--mg-border); display: flex; justify-content: space-between; padding: 15px 18px; }
         .mg-modal-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
         .mg-modal-x { background: transparent; border: none; color: var(--mg-muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 4px; }
-        .mg-modal-x:hover { color: var(--mg-text); }
+        .mg-modal-x:hover:not(:disabled) { color: var(--mg-text); }
+        /* In-flight reset: the close controls are disabled, not merely inert, so
+           the client can see why clicking them does nothing. */
+        .mg-modal-x:disabled { cursor: not-allowed; opacity: 0.35; }
         .mg-modal-body { padding: 16px 18px 18px; }
         .mg-modal-warn { background: rgba(202, 138, 4, 0.07); border: 1px solid rgba(202, 138, 4, 0.3); border-radius: 8px; color: #854d0e; font-size: 13px; line-height: 1.5; margin-bottom: 16px; padding: 10px 12px; }
         .mg-field { margin-bottom: 14px; }
@@ -182,6 +185,9 @@
             width: 100%;
         }
         .mg-field select:focus, .mg-field input:focus { border-color: var(--mg-indigo); outline: none; }
+        /* Inputs are locked during an in-flight reset so the value on screen can
+           never drift from the value already submitted. */
+        .mg-field input:disabled { background: var(--mg-subtle); color: var(--mg-muted); cursor: not-allowed; }
         .mg-field .mg-hint { color: var(--mg-faint); font-size: 12px; margin-top: 5px; }
         .mg-opt { color: var(--mg-faint); font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; }
         .mg-rebuild-grid { column-gap: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1007,7 +1013,15 @@
             var pwConfirm = $('mg-pwreset-confirm');
             var pwSubmit = $('mg-pwreset-submit');
             var pwErr = $('mg-pwreset-err');
+            var pwCancel = $('mg-pwreset-cancel');
+            var pwX = $('mg-pwreset-x');
             var pwBusy = false;
+            var pwWatchdog = null;
+
+            // Backend ceiling is CURLOPT_TIMEOUT 30s + CONNECTTIMEOUT 10s. This
+            // watchdog sits above it so a dropped connection (where fetch never
+            // settles) cannot trap the client in a modal with dead controls.
+            var PW_WATCHDOG_MS = 45000;
 
             function pwShowError(msg) {
                 if (!pwErr) { return; }
@@ -1015,11 +1029,34 @@
                 pwErr.style.display = msg ? '' : 'none';
             }
 
+            // While a reset is in flight the modal must be visibly un-dismissable:
+            // controls that look clickable but silently do nothing read as a
+            // broken panel. Disable them instead, so the state is honest.
+            function pwSetBusy(busy) {
+                pwBusy = busy;
+                if (pwCancel) { pwCancel.disabled = busy; }
+                if (pwX) { pwX.disabled = busy; }
+                if (pwNew) { pwNew.disabled = busy; }
+                if (pwConfirm) { pwConfirm.disabled = busy; }
+                if (pwSubmit) { pwSubmit.disabled = busy; }
+                if (pwBackdrop) {
+                    pwBackdrop.setAttribute('aria-busy', busy ? 'true' : 'false');
+                }
+            }
+
+            function pwClearWatchdog() {
+                if (pwWatchdog) {
+                    clearTimeout(pwWatchdog);
+                    pwWatchdog = null;
+                }
+            }
+
             function openPwReset() {
                 if (pwBusy) { return; }
                 pwNew.value = '';
                 pwConfirm.value = '';
                 pwShowError('');
+                pwSetBusy(false);
                 pwBackdrop.className = 'mg-modal-backdrop mg-open';
                 pwNew.focus();
             }
@@ -1029,6 +1066,9 @@
             // that same guard would block the success handler, which runs while
             // pwBusy is still true, leaving the modal stuck open after a reset.
             function pwHideModal() {
+                pwClearWatchdog();
+                pwSetBusy(false);
+                pwSubmit.textContent = 'Reset Password';
                 pwBackdrop.className = 'mg-modal-backdrop';
             }
 
@@ -1046,8 +1086,8 @@
             }
 
             if ($('mg-pw-reset')) { $('mg-pw-reset').addEventListener('click', openPwReset); }
-            if ($('mg-pwreset-x')) { $('mg-pwreset-x').addEventListener('click', closePwReset); }
-            if ($('mg-pwreset-cancel')) { $('mg-pwreset-cancel').addEventListener('click', closePwReset); }
+            if (pwX) { pwX.addEventListener('click', closePwReset); }
+            if (pwCancel) { pwCancel.addEventListener('click', closePwReset); }
             if (pwBackdrop) {
                 pwBackdrop.addEventListener('click', function (e) {
                     if (e.target === pwBackdrop) { closePwReset(); }
@@ -1080,9 +1120,22 @@
                         return;
                     }
 
-                    pwBusy = true;
-                    pwSubmit.disabled = true;
+                    pwSetBusy(true);
                     pwSubmit.textContent = 'Resetting…';
+
+                    // A dropped connection leaves fetch pending forever, so the
+                    // controls would stay disabled with no way out. Force the
+                    // modal back to an interactive state and say so honestly:
+                    // the password may or may not have changed, so do not claim
+                    // either. The server-side ceiling is 30s, hence 45s here.
+                    pwClearWatchdog();
+                    pwWatchdog = setTimeout(function () {
+                        pwWatchdog = null;
+                        pwSetBusy(false);
+                        pwSubmit.textContent = 'Reset Password';
+                        pwShowError('The request timed out. The password may already have changed - check the server before trying again.');
+                    }, PW_WATCHDOG_MS);
+
                     api('password', { new_password: next, confirm_password: again })
                         .then(function (data) {
                             pwHideModal();
@@ -1103,8 +1156,10 @@
                             pwShowError((err && err.message) ? err.message : 'Password reset failed.');
                         })
                         .then(function () {
-                            pwBusy = false;
-                            pwSubmit.disabled = false;
+                            // Runs on both paths; a late settlement after the
+                            // watchdog fired must not re-enable a closed modal.
+                            pwClearWatchdog();
+                            pwSetBusy(false);
                             pwSubmit.textContent = 'Reset Password';
                         });
                 });
