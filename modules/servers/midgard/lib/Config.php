@@ -89,7 +89,54 @@ final class Config
             $token = trim((string) ($params['serverpassword'] ?? ''));
         }
 
-        return $token;
+        return self::plaintext($token);
+    }
+
+    /**
+     * WHMCS encrypts the Server Access Hash and Password columns at rest.
+     *
+     * WHMCS core hands those values to module functions ALREADY decrypted, so
+     * the legacy behaviour (use the value as-is) is correct on every native
+     * path: CreateAccount, Suspend, Terminate, ClientArea. But this module also
+     * reads tblservers directly (hooks.php cron, ReconcileEngine, ajax.php,
+     * CallbackHandler) to assemble params for the panel, and there the column
+     * holds the CIPHERTEXT. Sending that as a Bearer token yields a 401
+     * `Unauthenticated.` on every one of those paths while the native paths
+     * keep working - a split that looks like a panel fault and is not.
+     *
+     * Detection: a real panel token is a Sanctum personal access token,
+     * `<id>|<40 chars of [A-Za-z0-9]>` (or the `reseller|` prefixed form), so
+     * it contains a `|` and no characters outside the base62 alphabet plus the
+     * prefix separator. WHMCS ciphertext is a long base64 blob with no `|` and
+     * a mixed `+/=` alphabet, which never parses as a token. Only such a value
+     * is passed to decrypt(), so a plaintext token is never mangled and a
+     * decrypt() that fails cannot turn a working token into an empty one.
+     */
+    private static function plaintext(string $value): string
+    {
+        if ($value === '' || self::looksLikeApiToken($value)) {
+            return $value;
+        }
+
+        if (! function_exists('decrypt')) {
+            return $value;
+        }
+
+        $decrypted = @\decrypt($value);
+        if (! is_string($decrypted) || trim($decrypted) === '') {
+            return $value;
+        }
+
+        return trim($decrypted);
+    }
+
+    /**
+     * A Sanctum token (optionally with the reseller prefix) has a pipe
+     * separator and an otherwise alphanumeric body.
+     */
+    private static function looksLikeApiToken(string $value): bool
+    {
+        return str_contains($value, '|') && preg_match('/^[A-Za-z0-9]+(\|[A-Za-z0-9]+)+$/', $value) === 1;
     }
 
     private static function isResellerToken(string $token): bool

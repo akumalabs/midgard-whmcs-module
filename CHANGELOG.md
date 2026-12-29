@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-29 - decrypt the Server Access Hash before using it
+
+WHMCS stores the Server Access Hash and Password columns encrypted at rest and
+hands them to module entry points already decrypted. The module also reads
+`tblservers` directly to build params for the panel (the credentials-email cron,
+`ReconcileEngine`, `ajax.php`, `CallbackHandler`) - there the column holds the
+CIPHERTEXT, so the panel received a Bearer token that could never authenticate.
+
+Symptom: from one moment to the next every direct-query path answered `401
+Unauthenticated.` (credentials email queue stopped draining, client-area power /
+password / reset actions failed) while `CreateAccount`, `Suspend`, `Terminate`
+and the client-area page render kept returning 200 - a split that reads like a
+panel fault and is not. The trigger is a WHMCS upgrade that started encrypting
+the Access Hash field on save.
+
+`Config::resolveRawToken()` now decrypts the value when it is not already a
+Sanctum token (`<id>|<40 base62>`, optionally `reseller|`-prefixed). Detection is
+by shape, so a plaintext token is never passed through `decrypt()`, and a value
+that `decrypt()` cannot open is passed through unchanged rather than emptied -
+"token is not configured" would be a worse failure than the panel's own 401.
+
+Files: `lib/Config.php`. Test: `tests/Unit/ConfigTokenDecryptionTest.php`
+(8 contracts, mutation-checked). Suite 196/196.
+
 ## 2026-12-10 - client-area Reset Password
 
 Adds password reset to the WHMCS client area, using the same admin endpoint as
